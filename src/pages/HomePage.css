@@ -39,7 +39,7 @@
 }
 
 .home-page__title {
-  width: min(78vw, 68rem);
+  width: min(62.4vw, 54.4rem);
   max-width: 100%;
   margin: 0;
   padding: 0;
@@ -186,8 +186,8 @@
   }
 
   .home-page__title {
-    width: 100%;
-    max-width: 100%;
+    width: 80%;
+    max-width: 80%;
   }
 
   .home-page__navigation {
