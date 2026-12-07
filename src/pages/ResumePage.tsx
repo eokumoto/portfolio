@@ -25,7 +25,7 @@ function GitHubIcon() {
   )
 }
 
-function DocumentIcon() {
+function LinkedInIcon() {
   return (
     <svg
       aria-hidden="true"
@@ -36,8 +36,9 @@ function DocumentIcon() {
       strokeLinejoin="miter"
       viewBox="0 0 24 24"
     >
-      <path d="M5 2h10l4 4v16H5z" />
-      <path d="M15 2v5h4M8 12h8M8 16h8" />
+      <rect height="11" width="4" x="3" y="10" />
+      <path d="M11 21v-6.5a4.5 4.5 0 0 1 9 0V21h-4v-6a1.5 1.5 0 0 0-3 0v6Z" />
+      <rect height="4" width="4" x="3" y="3" />
     </svg>
   )
 }
@@ -141,7 +142,7 @@ export function ResumePage() {
                       {link.icon === 'github' ? (
                         <GitHubIcon />
                       ) : (
-                        <DocumentIcon />
+                        <LinkedInIcon />
                       )}
                       <span>{link.label}</span>
                       {link.external && (
@@ -163,7 +164,7 @@ export function ResumePage() {
                         {link.icon === 'github' ? (
                           <GitHubIcon />
                         ) : (
-                          <DocumentIcon />
+                          <LinkedInIcon />
                         )}
                         <span>{link.label}</span>
                       </PixelButton>
