@@ -11,7 +11,33 @@
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
+  position: relative;
   color: var(--color-plum);
+}
+
+/* Small corner credit, like the fine print on a game title screen. */
+.home-page__copyright {
+  position: absolute;
+  right: max(var(--space-3), env(safe-area-inset-right));
+  bottom: max(var(--space-2), env(safe-area-inset-bottom));
+  z-index: var(--z-content);
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  background: rgba(79, 47, 70, 0.55);
+  color: var(--color-white);
+  font-family: var(--font-project-ui);
+  font-size: 1.125rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-shadow: 1px 1px 0 var(--color-plum);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* VT323's copyright sign is hard to read, so borrow the heading font for it. */
+.home-page__copyright-mark {
+  font-family: var(--font-project-heading);
+  font-size: 0.8em;
 }
 
 .home-page__layout {
@@ -206,6 +232,10 @@
 
   .home-page__primary-button {
     padding-inline: 2.5rem;
+  }
+
+  .home-page__copyright {
+    font-size: 1rem;
   }
 }
 

@@ -34,6 +34,11 @@ export function HomePage() {
           </nav>
         </div>
       </div>
+
+      <footer className="home-page__copyright">
+        <span className="home-page__copyright-mark">©</span>{' '}
+        {new Date().getFullYear()} {siteContent.copyrightHolder}
+      </footer>
     </main>
   )
 }

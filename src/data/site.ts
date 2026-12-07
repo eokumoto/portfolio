@@ -13,6 +13,7 @@ export interface Education {
 
 export const siteContent = {
   name: 'Emi Okumoto',
+  copyrightHolder: 'Emi Okumoto',
   subtitle: '3rd Year Software Engineering Student at Cal Poly San Luis Obispo',
   homeLogo: {
     alt: 'Emi Okumoto — Software Engineering Student — Build, Code, Create!',
