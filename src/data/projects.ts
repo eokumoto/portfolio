@@ -80,6 +80,16 @@ export const projects: Project[] = [
       'Snap a photo to turn any flyer, menu or handout into dyslexia-friendly text.',
     date: 'Nov 13 – 15, 2026',
     thumbnail: '/images/projects/sid/thumbnail.png',
+    gallery: [
+      {
+        src: '/images/projects/sid/home-reader-photo.jpg',
+        alt: 'SID on a phone: the Select image home screen, a sample flyer shown as text, and the same flyer in Photo view with readable text over the original lines',
+      },
+      {
+        src: '/images/projects/sid/settings-history.jpg',
+        alt: 'SID on a phone: reading settings for font, size, spacing and background, and the scan history list',
+      },
+    ],
     technologies: [
       'Next.js',
       'TypeScript',
@@ -182,6 +192,28 @@ export const projects: Project[] = [
     shortDescription: 'A browser that helps people browse confidently.',
     date: 'Jul 2026',
     thumbnail: '/images/projects/easy-web/thumbnail.png',
+    gallery: [
+      {
+        src: '/images/projects/easy-web/landing.jpg',
+        alt: 'The EasyWeb landing page: Browse the web with more confidence',
+      },
+      {
+        src: '/images/projects/easy-web/ask-easyweb.jpg',
+        alt: 'Ask EasyWeb answering a question about office hours on the HealthPlus demo website, with a Show me on the page button',
+      },
+      {
+        src: '/images/projects/easy-web/scam-warning.jpg',
+        alt: 'An EasyWeb safety review listing warning signs on the VitaGlow demo shop',
+      },
+      {
+        src: '/images/projects/easy-web/lookalike-address.jpg',
+        alt: 'An EasyWeb address warning pointing out that rob1ox.com uses the number 1 instead of the letter l',
+      },
+      {
+        src: '/images/projects/easy-web/helper-companion.jpg',
+        alt: 'The EasyWeb Companion page where a trusted helper enters a pairing code to connect',
+      },
+    ],
     technologies: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Vercel'],
     githubUrl: 'https://github.com/eokumoto/easyWeb',
     demoUrl: 'https://abouteasyweb.vercel.app/',
