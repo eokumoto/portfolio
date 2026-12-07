@@ -5,32 +5,69 @@
   --home-control-highlight: var(--project-social-bg);
   --home-control-shadow: var(--button-shadow);
   min-height: 100lvh;
-  overflow-x: hidden;
+  overflow: hidden;
   background-color: #a775cc;
-  background-image: url('/images/backgrounds/home.png');
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
   position: relative;
   color: var(--color-plum);
 }
 
-/* Small corner credit, like the fine print on a game title screen. */
-.home-page__copyright {
+/* Slow drift of the background art, like a title screen camera. */
+.home-page::before {
   position: absolute;
-  right: max(var(--space-3), env(safe-area-inset-right));
-  bottom: max(var(--space-2), env(safe-area-inset-bottom));
+  z-index: 0;
+  inset: 0;
+  background-image: url('/images/backgrounds/home.png');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  content: '';
+  animation: home-page-drift 48s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes home-page-drift {
+  from {
+    transform: scale(1.08) translate(-1.5%, 0.6%);
+  }
+
+  to {
+    transform: scale(1.08) translate(1.5%, -0.6%);
+  }
+}
+
+/* Corner fine print, like the small text on a game title screen. */
+.home-page__corner {
+  position: absolute;
   z-index: var(--z-content);
+  bottom: max(var(--space-2), env(safe-area-inset-bottom));
+  display: grid;
+  gap: var(--space-2);
   margin: 0;
-  padding: var(--space-1) var(--space-2);
-  background: rgba(79, 47, 70, 0.55);
+}
+
+.home-page__corner--left {
+  left: max(var(--space-3), env(safe-area-inset-left));
+  justify-items: start;
+}
+
+.home-page__corner--right {
+  right: max(var(--space-3), env(safe-area-inset-right));
+  justify-items: end;
+}
+
+.home-page__fine-print {
+  margin: 0;
   color: var(--color-white);
   font-family: var(--font-project-ui);
-  font-size: 1.125rem;
+  font-size: 1.25rem;
   line-height: 1;
   letter-spacing: 0.02em;
-  text-shadow: 1px 1px 0 var(--color-plum);
-  pointer-events: none;
+  text-shadow:
+    2px 2px 0 var(--color-plum),
+    -1px -1px 0 var(--color-plum),
+    1px -1px 0 var(--color-plum),
+    -1px 1px 0 var(--color-plum),
+    1px 1px 0 var(--color-plum);
   user-select: none;
 }
 
@@ -65,6 +102,7 @@
 }
 
 .home-page__title {
+  position: relative;
   width: min(62.4vw, 54.4rem);
   max-width: 100%;
   margin: 0;
@@ -72,6 +110,43 @@
   border: 0;
   background: transparent;
   box-shadow: none;
+}
+
+/* Rotating tagline tucked under the corner of the name. */
+.home-page__splash {
+  position: absolute;
+  top: 69%;
+  right: 14%;
+  margin: 0;
+  text-align: center;
+  transform: translate(50%, -50%) rotate(-14deg);
+  pointer-events: none;
+}
+
+.home-page__splash-text {
+  display: block;
+  color: #ffe27a;
+  font-family: var(--font-project-heading);
+  font-size: clamp(0.75rem, 0.45rem + 1.15vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1;
+  text-shadow:
+    2px 2px 0 var(--color-plum),
+    -1px -1px 0 var(--color-plum),
+    1px -1px 0 var(--color-plum),
+    -1px 1px 0 var(--color-plum);
+  white-space: nowrap;
+  animation: home-page-splash-pulse 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes home-page-splash-pulse {
+  from {
+    transform: scale(0.97);
+  }
+
+  to {
+    transform: scale(1.04);
+  }
 }
 
 .home-page__logo {
@@ -197,10 +272,6 @@
 }
 
 @media (min-width: 48rem) {
-  .home-page {
-    background-image: url('/images/backgrounds/home.png');
-  }
-
   .home-page__navigation {
     width: min(36vw, 26rem);
   }
@@ -234,8 +305,21 @@
     padding-inline: 2.5rem;
   }
 
-  .home-page__copyright {
-    font-size: 1rem;
+  .home-page__fine-print {
+    font-size: 1.05rem;
+  }
+
+  /* Buttons sit right under the name on phones, so the tagline moves up. */
+  .home-page__splash {
+    top: 0;
+    right: 0;
+    max-width: 9rem;
+    transform: translate(8%, -70%) rotate(-12deg);
+  }
+
+  .home-page__splash-text {
+    font-size: 0.62rem;
+    white-space: normal;
   }
 }
 
@@ -258,8 +342,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-page {
-    background-attachment: scroll;
+  .home-page::before,
+  .home-page__splash-text {
+    animation: none;
   }
 
   .home-page__primary-button:hover {
