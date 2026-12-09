@@ -25,7 +25,7 @@ function unique(items: string[]) {
   return [...new Set(items)]
 }
 
-export type ResumeLinkIcon = 'document' | 'github'
+export type ResumeLinkIcon = 'github' | 'linkedin'
 
 export interface ResumeLink {
   description?: string
@@ -165,18 +165,18 @@ export const resumeContent: ResumeContent = {
   },
   links: [
     {
-      description: 'The resume PDF has not been added yet.',
-      disabled: true,
-      icon: 'document',
-      id: 'resume-pdf',
-      label: 'Resume PDF — TODO',
-    },
-    {
       external: true,
       href: portfolioLinks.github.href,
       icon: 'github',
       id: 'github',
       label: portfolioLinks.github.label,
+    },
+    {
+      external: true,
+      href: portfolioLinks.linkedin.href,
+      icon: 'linkedin',
+      id: 'linkedin',
+      label: portfolioLinks.linkedin.label,
     },
   ],
 }
