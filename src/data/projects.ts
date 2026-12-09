@@ -89,6 +89,10 @@ export const projects: Project[] = [
         src: '/images/projects/sid/settings-history.jpg',
         alt: 'SID on a phone: reading settings for font, size, spacing and background, and the scan history list',
       },
+      {
+        src: '/images/projects/sid/login-pro.jpg',
+        alt: 'SID on a phone: the Log in or sign up screen, and the SID Pro page comparing Free and Pro with monthly and annual plans',
+      },
     ],
     technologies: [
       'Next.js',
