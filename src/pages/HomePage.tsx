@@ -1,9 +1,22 @@
+import { useEffect, useState } from 'react'
+import { requestMusic } from '../audio/sound'
 import { PixelButton } from '../components/PixelButton/PixelButton'
 import { SocialLinks } from '../components/SocialLinks/SocialLinks'
-import { siteContent } from '../data/site'
+import { SoundToggle } from '../components/SoundToggle/SoundToggle'
+import { siteContent, splashTexts } from '../data/site'
 import './HomePage.css'
 
 export function HomePage() {
+  const [splash] = useState(
+    () => splashTexts[Math.floor(Math.random() * splashTexts.length)],
+  )
+
+  // The Home music plays only on this page, and only while sound is on.
+  useEffect(() => {
+    requestMusic(true)
+    return () => requestMusic(false)
+  }, [])
+
   return (
     <main className="home-page">
       <div className="home-page__layout">
@@ -16,6 +29,11 @@ export function HomePage() {
               src={siteContent.homeLogo.src}
               width={siteContent.homeLogo.width}
             />
+            {splash && (
+              <p className="home-page__splash" aria-hidden="true">
+                <span className="home-page__splash-text">{splash}</span>
+              </p>
+            )}
           </header>
 
           <nav className="home-page__navigation" aria-label="Portfolio">
@@ -34,6 +52,18 @@ export function HomePage() {
           </nav>
         </div>
       </div>
+
+      <div className="home-page__corner home-page__corner--left">
+        <SoundToggle />
+        <p className="home-page__fine-print">{siteContent.versionLabel}</p>
+      </div>
+
+      <footer className="home-page__corner home-page__corner--right">
+        <p className="home-page__fine-print">
+          <span className="home-page__copyright-mark">©</span>{' '}
+          {new Date().getFullYear()} {siteContent.copyrightHolder}
+        </p>
+      </footer>
     </main>
   )
 }

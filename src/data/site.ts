@@ -13,6 +13,8 @@ export interface Education {
 
 export const siteContent = {
   name: 'Emi Okumoto',
+  copyrightHolder: 'Emi Okumoto',
+  versionLabel: 'Portfolio v1.0',
   subtitle: '3rd Year Software Engineering Student at Cal Poly San Luis Obispo',
   homeLogo: {
     alt: 'Emi Okumoto — Software Engineering Student — Build, Code, Create!',
@@ -26,6 +28,18 @@ export const siteContent = {
     { label: 'Resume', to: '/resume' },
   ],
 } as const
+
+/**
+ * Rotating blurbs by the Home title. One is picked at random on each visit.
+ * Placeholders for now: Emi is sending the real list.
+ */
+export const splashTexts: readonly string[] = [
+  'Build • Code • Create!',
+  'Now on the App Store!',
+  'Press start!',
+  '100% pink!',
+  'Works on my machine!',
+]
 
 export const education: Education = {
   degree: 'B.S. Software Engineering',
