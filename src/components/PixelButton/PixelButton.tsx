@@ -83,6 +83,7 @@ export function PixelButton(props: PixelButtonProps) {
   }
 
   const {
+    'aria-label': ariaLabel,
     'aria-describedby': ariaDescribedBy,
     disabled,
     name,
@@ -93,6 +94,7 @@ export function PixelButton(props: PixelButtonProps) {
 
   return (
     <button
+      aria-label={ariaLabel}
       aria-describedby={ariaDescribedBy}
       aria-pressed={selected || undefined}
       className={classes}

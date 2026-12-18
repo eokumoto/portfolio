@@ -5,6 +5,7 @@ import { PixelButton } from '../PixelButton/PixelButton'
 interface ImageCarouselProps {
   images?: ProjectImage[]
   projectTitle: string
+  imageLabel?: string
 }
 
 interface CarouselSlide {
@@ -14,7 +15,11 @@ interface CarouselSlide {
   src?: string
 }
 
-export function ImageCarousel({ images, projectTitle }: ImageCarouselProps) {
+export function ImageCarousel({
+  images,
+  projectTitle,
+  imageLabel = 'project image',
+}: ImageCarouselProps) {
   const slides: CarouselSlide[] =
     images && images.length > 0
       ? images
@@ -87,7 +92,7 @@ export function ImageCarousel({ images, projectTitle }: ImageCarouselProps) {
         tabIndex={0}
       >
         <PixelButton
-          aria-label="Previous project image"
+          aria-label={`Previous ${imageLabel}`}
           className="image-carousel__control image-carousel__control--previous"
           onClick={showPrevious}
         >
@@ -113,7 +118,7 @@ export function ImageCarousel({ images, projectTitle }: ImageCarouselProps) {
         </figure>
 
         <PixelButton
-          aria-label="Next project image"
+          aria-label={`Next ${imageLabel}`}
           className="image-carousel__control image-carousel__control--next"
           onClick={showNext}
         >
@@ -121,7 +126,7 @@ export function ImageCarousel({ images, projectTitle }: ImageCarouselProps) {
         </PixelButton>
       </div>
 
-      <div aria-label="Choose project image" className="image-carousel__dots">
+      <div aria-label={`Choose ${imageLabel}`} className="image-carousel__dots">
         {slides.map((slide, index) => (
           <button
             aria-label={`Show image ${index + 1}`}

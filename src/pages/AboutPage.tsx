@@ -1,4 +1,5 @@
 import { BackButton } from '../components/BackButton/BackButton'
+import { ImageCarousel } from '../components/ImageCarousel/ImageCarousel'
 import { PageHeading } from '../components/PageHeading/PageHeading'
 import { PixelPanel } from '../components/PixelPanel/PixelPanel'
 import { SocialLinks } from '../components/SocialLinks/SocialLinks'
@@ -17,13 +18,12 @@ export function AboutPage() {
 
         <PixelPanel className="about-page__content">
           <div className="about-page__introduction-row">
-            <div
-              aria-label={aboutContent.artwork.alt}
-              className="about-page__art-placeholder"
-              role="img"
-            >
-              <span>{aboutContent.artwork.label}</span>
-              <strong>{aboutContent.artwork.status}</strong>
+            <div className="about-page__photos">
+              <ImageCarousel
+                images={aboutContent.photos}
+                projectTitle="About Emi"
+                imageLabel="photo"
+              />
             </div>
 
             <div className="about-page__copy">

@@ -12,11 +12,7 @@ export interface AboutDetailSection {
 }
 
 export interface AboutContent {
-  artwork: {
-    alt: string
-    label: string
-    status: string
-  }
+  photos: { src: string; alt: string }[]
   details: AboutDetailSection[]
   greeting: string
   greetingDecoration: string
@@ -37,11 +33,20 @@ export const aboutContent: AboutContent = {
   ],
   interestsHeading: 'INTERESTS',
   interests,
-  artwork: {
-    alt: 'Portrait artwork placeholder',
-    label: 'Portrait artwork',
-    status: 'TODO',
-  },
+  photos: [
+    {
+      src: '/images/about/me3.jpeg',
+      alt: 'Emi leaning on a railing outside a tiled-roof building',
+    },
+    {
+      src: '/images/about/me2.jpeg',
+      alt: 'Emi smiling beneath a decorative gateway',
+    },
+    {
+      src: '/images/about/me1.jpeg',
+      alt: 'Emi standing beside the waterfront on a sunny day',
+    },
+  ],
   details: [
     {
       display: 'list',
