@@ -54,8 +54,8 @@ static void speckle(int b, const int *c, int n, int clump) {
 static void textures(void) {
   int grass[] = {0x649c45, 0x6fa84d, 0x79b355, 0x85be60}, dirt[] = {0x7d5637, 0x8b6241, 0x976d4a, 0xa67a55};
   int stone[] = {0x82878c, 0x8d9297, 0x979ca0, 0xa2a7ab}, sand[] = {0xe3d3a0, 0xeadbab, 0xf0e3b8};
-  int path[] = {0xb59a69, 0xc0a674, 0xcab180, 0xd4bd8e}, leaf[] = {0x2f7a2c, 0x3b8c35, 0x489b3f, 0x59ad4b};
-  int leaf2[] = {0x5c9e2f, 0x6cb038, 0x7dc044, 0x92cf55}, pine[] = {0x1f5a3c, 0x276a46, 0x2f7850, 0x3a875b};
+  int path[] = {0xb59a69, 0xc0a674, 0xcab180, 0xd4bd8e}, leaf[] = {0xe88fb4, 0xf0a3c2, 0xf6b6cf, 0xfccbdd};
+  int leaf2[] = {0xf3b3cb, 0xf8c5d8, 0xfcd6e4, 0xffe7ef}, pine[] = {0x3f8a4c, 0x4a9955, 0x57a760, 0x68b66d};
   int snow[] = {0xeaf3f8, 0xf4f9fc, 0xffffff}, cob[] = {0x7d8186, 0x92969a, 0xa6aaad};
   speckle(GRASS, grass, 4, 2); speckle(DIRT, dirt, 4, 2); speckle(STONE, stone, 4, 4); speckle(SAND, sand, 3, 2);
   speckle(PATH, path, 4, 3); speckle(LEAF, leaf, 4, 2); speckle(LEAF2, leaf2, 4, 2); speckle(PINE, pine, 4, 2);
@@ -70,16 +70,16 @@ static void textures(void) {
       if (v >= 2) px(PATH, f, u, v, pick(dirt, 4, r), 1, 1);
     }
     if (f == 2) px(GRASS, f, u, v, pick(dirt, 4, r), 1, 1);
-    for (int b = LEAF; b <= PINE; b++) if (b == LEAF || b == LEAF2 || b == PINE) if (rnd(u / 2, v / 2, 300 + f + b) < .13f) tex[b][f][v][u][3] = 0;
+    for (int b = LEAF; b <= PINE; b++) if (b == LEAF || b == LEAF2 || b == PINE) if (rnd(u / 2, v / 2, 300 + f + b) < (b == PINE ? .13f : .07f)) tex[b][f][v][u][3] = 0;
     /* log: bark stripes, ringed ends */
     float ring = fmaxf(fabsf(u - 7.5f), fabsf(v - 7.5f));
-    if (f == 1) px(LOG, f, u, v, (u * 5 + (int)(rnd(u, v / 5, 5) * 2)) % 4 == 0 ? 0x5b4027 : 0x745233, .94f + .14f * r, 1);
+    if (f == 1) px(LOG, f, u, v, (u * 5 + (int)(rnd(u, v / 5, 5) * 2)) % 4 == 0 ? 0x4a2f36 : 0x5f3f45, .94f + .14f * r, 1);
     else px(LOG, f, u, v, ring > 6.6f ? 0x5b4027 : ((int)ring % 2 ? 0xb58f5c : 0xc9a570), 1, 1);
     px(BEAM, f, u, v, u % 5 == 0 ? 0x4e3520 : 0x68482b, .95f + .12f * r, 1);
     /* boards: rows of 4 px */
     int seam = v % 4 == 3 || (u == (v / 4 * 7 + 3) % 16);
     px(PLANK, f, u, v, seam ? 0x96703f : 0xbd9257, .95f + .1f * rnd(u / 4, v, 8), 1);
-    px(ROOF, f, u, v, (v % 4 == 3 || (u + (v / 4 % 2) * 4) % 8 == 0) ? 0x8f3f30 : 0xb9563f, .94f + .12f * rnd(u / 4, v / 4, 9), 1);
+    px(ROOF, f, u, v, (v % 4 == 3 || (u + (v / 4 % 2) * 4) % 8 == 0) ? 0x5b4152 : 0x755568, .94f + .12f * rnd(u / 4, v / 4, 9), 1);
     px(WALL, f, u, v, 0xf1e6cd, .95f + .06f * rnd(u / 2, v / 2, 10), 1);
     int frame = u < 2 || v < 2 || u > 13 || v > 13 || u == 7 || u == 8 || v == 7;
     px(GLASS, f, u, v, frame ? 0x68482b : (u + v) % 9 < 2 ? 0xe6f8ff : 0x9fd6ef, 1, 1);
@@ -87,11 +87,11 @@ static void textures(void) {
     px(WATER, f, u, v, rnd(u / 5, v, 12) < .16f ? 0x8fd0f2 : 0x4a9fe0, .97f + .06f * r, 1);
   }
   /* plants: 16x16 sprites with see-through backgrounds */
-  int petal[3] = {0xffffff, 0xffd93b, 0x6f8df0};
+  int petal[3] = {0xffffff, 0xf58fb8, 0xffc4da};
   for (int v = 0; v < T; v++) for (int u = 0; u < T; u++) {
     for (int k = 0; k < 3; k++) {
       int b = F_WHITE + k, dx = abs(u - 8), dy = abs(v - 6);
-      if (dx + dy <= 3 && !(dx == 0 && dy == 3)) px(b, 0, u, v, (dx + dy <= (k != 1)) ? (k == 1 ? 0xffb52e : 0xffcf3f) : petal[k], v > 6 ? .92f : 1, 1);
+      if (dx + dy <= 3 && !(dx == 0 && dy == 3)) px(b, 0, u, v, (dx + dy <= 1) ? 0xffcf3f : petal[k], v > 6 ? .92f : 1, 1);
       else if (u == 8 && v > 8) px(b, 0, u, v, 0x3f8f35, 1, 1);
       else if (v > 11 && (u == 6 + (v == 12) || u == 10 - (v == 12))) px(b, 0, u, v, 0x55aa42, 1, 1);
     }
@@ -116,13 +116,15 @@ static void tree(int x, int z, int kind) {
     }
     return;
   }
+  /* cherry: a wide rounded crown with blossom trailing off its rim */
+  int big = rnd(x, 60, z) < .6f, R = big ? 4 : 3;
+  h += big;
   for (int i = 0; i < h; i++) set(x, y + i, z, LOG);
-  for (int i = h - 3; i <= h + 1; i++) {
-    int r = i < h ? 2 + (h > 5 && i == h - 2) : i == h ? 2 : 1;
-    for (int a = -r; a <= r; a++) for (int c = -r; c <= r; c++) {
-      if (abs(a) == r && abs(c) == r && (i >= h || rnd(x + a, i, z + c) < .7f)) continue;
-      if (get(x + a, y + i, z + c) == AIR) set(x + a, y + i, z + c, lf);
-    }
+  for (int a = -R; a <= R; a++) for (int c = -R; c <= R; c++) {
+    float d = sqrtf(a * a + c * c) + .5f * rnd(x + a, 61, z + c);
+    if (d > R + .45f) continue;
+    int up = d < R * .45f ? 3 : d < R * .8f ? 2 : 1, down = d > R - 1 ? (int)(rnd(x + a, 62, z + c) * 3.2f) : 0;
+    for (int i = -down; i < up; i++) if (get(x + a, y + h - 1 + i, z + c) == AIR) set(x + a, y + h - 1 + i, z + c, lf);
   }
 }
 static void house(int x0, int z0, int wx, int wz, int wh) {
@@ -184,10 +186,10 @@ static void world(void) {
     float side = fabsf(x - road(z));
     int skip = 0;
     for (int i = 0; i < nh; i++) if (x > hs[i][0] - 5 && x < hs[i][0] + hs[i][2] + 4 && z > hs[i][1] - 16 && z < hs[i][1] + hs[i][3] + 4) skip = 1;
-    float dens = .004f + .05f * step01(.45f, .8f, noise(x * .05f, z * .05f, 20)) * step01(8, 40, side);
-    if (z > 170) dens = H > 56 ? .004f : .022f;
+    float dens = .004f + .022f * step01(.45f, .8f, noise(x * .05f, z * .05f, 20)) * step01(8, 40, side);
+    if (z > 170) dens = H > 56 ? .003f : .013f;
     if (z < 40 && side < 24) dens = 0;
-    if (!skip && side > 6 && rnd(x, 40, z) < dens) { tree(x, z, z > 150 && rnd(x, 41, z) < .75f ? 2 : rnd(x, 42, z) < .35f); continue; }
+    if (!skip && side > 6 && rnd(x, 40, z) < dens) { tree(x, z, z > 150 && rnd(x, 41, z) < .45f ? 2 : rnd(x, 42, z) < .4f); continue; }
     if (w[x][H + 1][z] != AIR || z > 150) continue;
     float f = rnd(x, 50, z), patch = noise(x * .15f, z * .15f, 51);
     if (f < .05f + .2f * (patch > .6f)) w[x][H + 1][z] = f < .02f || patch > .6f ? F_WHITE + (int)(noise(x * .08f, z * .08f, 52) * 2.99f) : TUFT;
@@ -322,8 +324,20 @@ static void shade(V o, V d, float c[3], int depth) {
   int lit = h.nx * SUN.x + h.ny * SUN.y + h.nz * SUN.z > 0 && !trace(p, SUN, 160, &q, 0);
   float l = face * ao(&h), day = lit ? 1.06f : .70f;
   float r[3] = {h.c[0] * l * (lit ? day * 1.02f : day * .92f), h.c[1] * l * day, h.c[2] * l * (lit ? day * .96f : day * 1.1f)};
+  if (h.b == LEAF || h.b == LEAF2) { /* light glows through blossom, so its shade stays pink */
+    float g = .42f + .58f * l * (lit ? 1.08f : .80f);
+    r[0] = h.c[0] * fminf(g * 1.05f, 1.06f); r[1] = h.c[1] * g; r[2] = h.c[2] * g * 1.01f;
+  }
   /* a little natural variation so big fields are not flat */
   if (h.b == GRASS && h.f == 0) { float n = .93f + .14f * noise(h.x * .12f, h.z * .12f, 80); for (int i = 0; i < 3; i++) r[i] *= n; }
+  if (h.b == GRASS && h.f == 0) { /* fallen petals gather under the trees */
+    int near = 0;
+    for (int k = 3; k < 12 && !near; k++) { int q = get(h.x, h.y + k, h.z); near = q == LEAF || q == LEAF2; }
+    if (rnd(h.x * 16 + (int)(h.u * T), 90, h.z * 16 + (int)(h.v * T)) < (near ? .30f : .035f)) {
+      float k = .72f + .28f * lit;
+      r[0] = .99f * k; r[1] = .76f * k; r[2] = .86f * k;
+    }
+  }
   if (h.b == LAMP) memcpy(r, h.c, 12);
   if (h.b == WATER && depth < 1) {
     V rd = {d.x, fabsf(d.y), d.z};
