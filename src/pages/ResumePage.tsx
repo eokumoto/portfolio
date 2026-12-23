@@ -118,6 +118,11 @@ export function ResumePage() {
                     {resumeContent.education.minor}
                   </span>
                 )}
+                {resumeContent.education.majorGpa && (
+                  <span className="resume-page__minor">
+                    Major GPA: {resumeContent.education.majorGpa}
+                  </span>
+                )}
                 <span className="resume-page__grad-badge">
                   Expected {resumeContent.education.expectedGraduation}
                 </span>

@@ -55,6 +55,10 @@ Concepts:
 - Object-oriented programming
 - Data structures
 - Algorithms
+- Systems programming
+- Databases
+- Software engineering
+- Computer security
 - Software design
 
 ## Projects
