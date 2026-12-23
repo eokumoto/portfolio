@@ -22,12 +22,11 @@ typedef struct { float x, y, z; } V;
 /* ---------- animals: little models on a finer grid (8 cells to a block at scale 1) ---------- */
 #define MX 20
 #define MY 40
-#define MZ 36
-typedef struct { float x, z, yaw, scale; int kind; float y, co, si; } Animal; /* kind: 0-3 llama coats, 4 rabbit */
-static Animal herd[] = {{149, 42, 2.6f, 1.35f, 0}, {171, 43, -2.4f, 1.35f, 1}, {177, 41, 2.7f, .9f, 2}, {138, 50, 2.3f, 1.35f, 3},
-                        {187, 53, -2.5f, 1.35f, 2}, {151, 75, 1.2f, 1.4f, 3}, {155, 35, -2.6f, 1, 4}, {183, 40, 2.4f, 1, 4}};
+#define MZ 30
+typedef struct { float x, z, yaw, scale, y, co, si; } Animal;
+static Animal herd[] = {{147, 41, 2.35f, 1.35f}, {177, 42, -2.0f, 1.35f}};
 #define NHERD ((int)(sizeof herd / sizeof *herd))
-static int model[5][MX][MY][MZ];
+static int model[MX][MY][MZ];
 
 static unsigned hash(int x, int y, int z) {
   unsigned h = x * 374761393u + y * 668265263u + z * 2147483647u + 1274126177u;
@@ -100,58 +99,33 @@ static void textures(void) {
   }
 }
 
-/* Rounded box: fills cells whose centre is inside a superellipse of the given half sizes. */
-static void blob(int k, float cx, float cy, float cz, float rx, float ry, float rz, float p, int col, float fuzz) {
-  for (int x = 0; x < MX; x++) for (int y = 0; y < MY; y++) for (int z = 0; z < MZ; z++) {
-    float d = powf(fabsf(x + .5f - cx) / rx, p) + powf(fabsf(y + .5f - cy) / ry, p) + powf(fabsf(z + .5f - cz) / rz, p);
-    if (d > 1) continue;
-    float m = 1 - fuzz * rnd(x / 2 + k * 40, y / 2, z / 2);
+/* Solid box from (x0,y0,z0), with a coarse woolly mottling. */
+static void box(int x0, int y0, int z0, int wx, int wy, int wz, int col, float fuzz) {
+  for (int x = x0; x < x0 + wx; x++) for (int y = y0; y < y0 + wy; y++) for (int z = z0; z < z0 + wz; z++) {
+    float m = 1 - fuzz * rnd(x, y, z);
     int c = 0;
     for (int i = 16; i >= 0; i -= 8) c = c << 8 | (int)(((col >> i) & 255) * m);
-    model[k][x][y][z] = c | 1 << 24;
+    model[x][y][z] = c | 1 << 24;
   }
 }
+/* White llama built from plain boxes; it faces +z. */
 static void animals(void) {
-  /* wool, face, blanket; the model faces +z */
-  int wool[4] = {0xfff6ea, 0xb9825e, 0xf0cfa6, 0xf6dfe2}, face[4] = {0xf0d9c2, 0x8f5e42, 0xfff0dc, 0xfffaf5}, rug[4] = {0xee86a6, 0xf7b3c9, 0xe0668f, 0x9fc7ea};
-  for (int k = 0; k < 4; k++) {
-    for (int q = 0; q < 4; q++) {
-      float lx = q & 1 ? 13 : 7, lz = q & 2 ? 17 : 8;
-      blob(k, lx, 5, lz, 1.6f, 5.2f, 1.6f, 6, face[k], .05f);
-      blob(k, lx, .8f, lz, 1.7f, 1.3f, 1.9f, 6, 0x5a4038, 0);
-    }
-    blob(k, 10, 13, 12.5f, 6, 5.4f, 9, 3.2f, wool[k], .09f);     /* body */
-    blob(k, 10, 15, 3.4f, 2.2f, 2.4f, 2, 2.5f, wool[k], .06f);   /* tail */
-    blob(k, 10, 14.6f, 12, 6.7f, 4.6f, 4, 5, rug[k], .03f);      /* blanket */
-    blob(k, 10, 14.6f, 9, 6.75f, 4.65f, .6f, 5, 0xfff6ea, 0);
-    blob(k, 10, 14.6f, 15, 6.75f, 4.65f, .6f, 5, 0xfff6ea, 0);
-    blob(k, 10, 20, 20.5f, 3.3f, 9, 3.2f, 3.5f, wool[k], .09f);  /* neck */
-    blob(k, 10, 28.5f, 21.5f, 3.6f, 3.6f, 3.8f, 4, wool[k], .05f); /* head */
-    blob(k, 10, 27.2f, 25.4f, 2.4f, 1.9f, 2.6f, 4, face[k], 0);  /* muzzle */
-    blob(k, 10, 28.4f, 27.5f, 1.1f, .6f, .8f, 6, 0x4b3431, 0);   /* nose */
-    blob(k, 10, 32, 21, 3, 1.8f, 2.8f, 2.4f, wool[k], .05f);     /* fringe */
-    for (int e = -1; e <= 1; e += 2) {
-      blob(k, 10 + e * 2.7f, 34, 19.6f, 1, 3, 1.1f, 3, wool[k], 0); /* ears */
-      blob(k, 10 + e * 2.7f, 34, 20.6f, .6f, 1.8f, .6f, 3, 0xf4a9bf, 0);
-      blob(k, 10 + e * 3.2f, 29.5f, 24.4f, .9f, 1.1f, .9f, 8, 0x2b1d22, 0); /* eyes */
-      blob(k, 10 + e * 3.2f, 30.5f, 24.5f, .9f, .4f, .4f, 8, 0xffffff, 0);
-      blob(k, 10 + e * 3.2f, 27.2f, 24.4f, .9f, .6f, 1.1f, 8, 0xf59bb4, 0);  /* cheeks */
-    }
-    for (int a = 0; a < 14; a++) { /* blossom garland */
-      float t = a * 6.2832f / 14, gx = 10 + 3.9f * cosf(t), gz = 20.6f + 3.8f * sinf(t);
-      blob(k, gx, 19.5f + sinf(t) * -1.2f, gz, 1.1f, 1.1f, 1.1f, 4, a % 3 == 0 ? 0xffffff : a % 3 == 1 ? 0xf47ea6 : 0xffc4da, 0);
-    }
+  int wool = 0xfffcf6, shade_ = 0xf3ece2, skin = 0xf0e2d3;
+  for (int q = 0; q < 4; q++) {
+    int x = q & 1 ? 11 : 5, z = q & 2 ? 15 : 3;
+    box(x, 0, z, 4, 10, 4, shade_, .06f);
+    box(x, 0, z, 4, 1, 4, 0xb9a593, 0);
   }
-  int fur = 0xfffaf6;
-  blob(4, 10, 4, 9, 3.6f, 3.8f, 5, 2.4f, fur, .05f);
-  blob(4, 10, 4, 3.6f, 1.6f, 1.6f, 1.5f, 2.2f, 0xffffff, 0);
-  blob(4, 10, 8, 14, 3, 2.9f, 2.9f, 2.8f, fur, .03f);
-  blob(4, 10, 7.4f, 16.8f, .6f, .6f, .7f, 6, 0xf28bab, 0);
-  for (int e = -1; e <= 1; e += 2) {
-    blob(4, 10 + e * 1.7f, 13, 13, 1, 3.6f, 1, 3, fur, 0);
-    blob(4, 10 + e * 1.7f, 13, 13.8f, .6f, 2.5f, .6f, 3, 0xf7b3c9, 0);
-    blob(4, 10 + e * 2.4f, 8.6f, 15.8f, .8f, .9f, .9f, 8, 0x2b1d22, 0);
-    blob(4, 10 + e * 2, .9f, 13, 1.1f, 1.1f, 2, 4, 0xffffff, 0);
+  box(4, 9, 2, 12, 10, 18, wool, .08f);  /* body */
+  box(8, 14, 0, 4, 5, 2, wool, .06f);    /* tail */
+  box(6, 14, 18, 8, 19, 6, wool, .07f);  /* neck and head in one tall block */
+  box(8, 25, 24, 4, 4, 3, skin, .03f);   /* muzzle */
+  box(9, 27, 27, 2, 1, 1, 0x6b4d48, 0);  /* nose */
+  for (int e = 0; e < 2; e++) {
+    box(e ? 11 : 6, 33, 19, 3, 3, 2, wool, .04f); /* ears */
+    box(e ? 12 : 7, 33, 20, 1, 2, 1, 0xf3b9c6, 0);
+    box(e ? 12 : 6, 28, 23, 2, 2, 1, 0x2b1d22, 0); /* eyes */
+    box(e ? 12 : 7, 29, 23, 1, 1, 1, 0xffffff, 0);
   }
 }
 
@@ -328,7 +302,7 @@ static int trace_animals(V o, V d, float tmax, Hit *h) {
       s[j] = dd[j] > 0 ? 1 : -1; td[j] = fabsf(1 / dd[j]); tm[j] = (p[j] + (dd[j] > 0) - oo[j]) / dd[j];
     }
     while (t < hi && p[0] >= 0 && p[1] >= 0 && p[2] >= 0 && p[0] < MX && p[1] < MY && p[2] < MZ) {
-      int c = model[a->kind][p[0]][p[1]][p[2]];
+      int c = model[p[0]][p[1]][p[2]];
       if (c) {
         float n[3] = {0, 0, 0};
         n[ax] = -s[ax];
