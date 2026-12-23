@@ -7,6 +7,7 @@ export interface SocialLink {
 export interface Education {
   degree: string
   expectedGraduation: string
+  majorGpa?: string
   minor?: string
   university: string
 }
@@ -44,6 +45,7 @@ export const splashTexts: readonly string[] = [
 export const education: Education = {
   degree: 'B.S. Software Engineering',
   expectedGraduation: 'May 2028',
+  majorGpa: '3.65',
   minor: 'Minor in Mathematics',
   university: 'Cal Poly San Luis Obispo',
 }
