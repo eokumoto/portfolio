@@ -1,7 +1,7 @@
 /* Phone browsers tint their bars from the root color, so Home swaps the purple
    used by the other pages for its own blue sky. */
 html:has(.home-page) {
-  --home-sky: #4fa8e8;
+  --home-sky: #65adf1;
   background: var(--home-sky);
 }
 
@@ -27,7 +27,7 @@ html:has(.home-page) {
   position: absolute;
   z-index: 0;
   inset: 0 calc(-1 * var(--home-pan));
-  background-image: url('/images/backgrounds/home-day.webp');
+  background-image: url('/images/backgrounds/home-blocks.webp');
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
