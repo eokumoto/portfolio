@@ -414,6 +414,7 @@
   border: 2px solid var(--color-pink);
   border-radius: 0.75rem;
   background: var(--page-panel-bg);
+  backdrop-filter: var(--page-panel-blur);
   box-shadow: 4px 4px 0 rgba(191, 123, 128, 0.55);
 }
 

@@ -298,7 +298,7 @@
   border-radius: 0.75rem;
   background: var(--page-panel-bg);
   box-shadow: none;
-  backdrop-filter: none;
+  backdrop-filter: var(--page-panel-blur);
   color: var(--project-body-text);
 }
 
