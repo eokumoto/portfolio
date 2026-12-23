@@ -9,8 +9,8 @@ import { useSyncExternalStore } from 'react'
 const STORAGE_KEY = 'emi-portfolio-sound'
 const MUSIC_SRC = '/audio/home-theme.mp3'
 const MUSIC_VOLUME = 0.35
-const KNOCK_VOLUME = 0.5
-const TAP_VOLUME = 0.35
+const KNOCK_VOLUME = 0.42
+const TAP_VOLUME = 0.6
 
 const listeners = new Set<() => void>()
 let enabled = readStoredSetting()
@@ -137,7 +137,7 @@ function getClickNoise(ctx: AudioContext) {
 }
 
 /**
- * A low, woody "tock", synthesized on the spot: a soft knock that drops in
+ * A dry, stony "tick", synthesized on the spot: a short knock that drops in
  * pitch, plus a tiny burst of filtered noise for the tap at the front.
  */
 export function playClick() {
@@ -151,29 +151,29 @@ export function playClick() {
   const knock = ctx.createOscillator()
   const knockGain = ctx.createGain()
   knock.type = 'triangle'
-  knock.frequency.setValueAtTime(340, now)
-  knock.frequency.exponentialRampToValueAtTime(170, now + 0.05)
+  knock.frequency.setValueAtTime(420, now)
+  knock.frequency.exponentialRampToValueAtTime(240, now + 0.025)
   knockGain.gain.setValueAtTime(0.0001, now)
   knockGain.gain.exponentialRampToValueAtTime(KNOCK_VOLUME, now + 0.002)
-  knockGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08)
+  knockGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045)
   knock.connect(knockGain)
   knockGain.connect(ctx.destination)
   knock.start(now)
-  knock.stop(now + 0.09)
+  knock.stop(now + 0.055)
 
   const tap = ctx.createBufferSource()
   const tapFilter = ctx.createBiquadFilter()
   const tapGain = ctx.createGain()
   tap.buffer = getClickNoise(ctx)
   tapFilter.type = 'bandpass'
-  tapFilter.frequency.value = 1400
+  tapFilter.frequency.value = 2200
   tapGain.gain.setValueAtTime(TAP_VOLUME, now)
-  tapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.018)
+  tapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.014)
   tap.connect(tapFilter)
   tapFilter.connect(tapGain)
   tapGain.connect(ctx.destination)
   tap.start(now)
-  tap.stop(now + 0.02)
+  tap.stop(now + 0.016)
 }
 
 let clickListenerInstalled = false
