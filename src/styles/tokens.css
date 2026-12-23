@@ -16,7 +16,7 @@
   --color-lavender: #c9b8dd;
   --color-green: #647f5f;
   --color-white: #fffdf9;
-  --page-panel-bg: rgba(255, 242, 238, 0.91);
+  --page-panel-bg: #fff3ee;
   --color-focus: #28799e;
 
   /* Shared button edge and depth */
@@ -30,7 +30,7 @@
   --project-card-border: #d78d95;
   --project-card-inner: #f2bdc1;
   --project-card-shadow: #bf7b80;
-  --project-card-bg: #fff3ee;
+  --project-card-bg: var(--page-panel-bg);
   --project-heading-bg: rgba(255, 240, 223, 0.94);
   --project-card-selected-border: #b8566d;
   --project-card-hover-bg: #fffaf6;
