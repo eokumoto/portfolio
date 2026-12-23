@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400&family=VT323&display=swap');
 
 :root {
+  --color-site-sky: #65adf1;
   /* Color */
   --color-sky: #9fdcf7;
   --color-sky-light: #dff5ff;
@@ -15,7 +16,7 @@
   --color-lavender: #c9b8dd;
   --color-green: #647f5f;
   --color-white: #fffdf9;
-  --page-panel-bg: rgba(255, 247, 235, 0.34);
+  --page-panel-bg: rgba(255, 242, 238, 0.91);
   --color-focus: #28799e;
 
   /* Shared button edge and depth */
@@ -32,8 +33,8 @@
   --project-card-bg: var(--page-panel-bg);
   --project-heading-bg: rgba(255, 240, 223, 0.94);
   --project-card-selected-border: #b8566d;
-  --project-card-hover-bg: rgba(255, 247, 235, 0.42);
-  --project-card-selected-bg: rgba(255, 238, 232, 0.5);
+  --project-card-hover-bg: rgba(255, 247, 243, 0.93);
+  --project-card-selected-bg: rgba(255, 247, 243, 0.97);
   --project-tag-bg: #ffe8de;
   --project-tag-border: #dc9095;
   --project-tag-text: #994256;

@@ -1,7 +1,8 @@
 /* Original block-world landscape renderer for the Home background.
  * Every texture is generated here from noise; no game assets are used.
  * Build: gcc -O3 -march=native -ffast-math -fopenmp scripts/home-background.c -o voxel -lm
- * Run:   ./voxel 2560 1333 3 out.ppm -.07 .95   (then convert to webp, quality 88) */
+ * Run:   ./voxel 2560 1333 3 out.ppm -.07 .95   (then convert to webp, quality 88)
+ * The other pages use the lakeside view: ./voxel 2400 1500 3 out.ppm .30 .8 14 40   (webp quality 84) */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -341,7 +342,9 @@ static float ao(Hit *h) { /* smooth corner darkening */
 static const V SUN = {-.46f, .74f, -.49f};
 #define CLOUD_Y 124
 #define CELL 13
+static float clear_sky = 0, eye_x, eye_z; /* no clouds within this distance, to keep the top of the picture open */
 static int cloudy(int i, int k) {
+  if (hypotf((i + .5f) * CELL - eye_x, (k + .5f) * CELL - eye_z) < clear_sky) return 0;
   float n = noise(i * .3f + 40, k * .42f, 70) * .7f + noise(i * .8f, k * .8f, 71) * .3f;
   return n > .605f;
 }
@@ -447,6 +450,8 @@ int main(int argc, char **argv) {
   float pitch = -.035f, f = 1.0f; /* focal length relative to half the width */
   if (argc > 5) pitch = atof(argv[5]);
   if (argc > 6) f = atof(argv[6]);
+  if (argc > 7) o.y = hgt[cx][cz] + atof(argv[7]); /* eye height above the ground */
+  if (argc > 8) { o.z = atof(argv[8]) + .5f; for (int i = 0; i < NHERD; i++) herd[i].y = -900; clear_sky = 175; eye_x = o.x; eye_z = o.z; } /* step forward, no llamas */
   unsigned char *im = malloc(W * H * 3);
 #pragma omp parallel for schedule(dynamic, 8)
   for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {

@@ -2,11 +2,6 @@
   width: 100%;
   min-height: 100lvh;
   overflow-x: hidden;
-  background-color: var(--color-cream);
-  background-image: url('/images/backgrounds/other.png');
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
   color: var(--project-body-text);
 }
 

@@ -2,11 +2,6 @@
   width: 100%;
   min-height: 100lvh;
   overflow-x: hidden;
-  background-color: var(--color-cream);
-  background-image: url('/images/backgrounds/other.png');
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
   color: var(--color-plum);
 }
 
@@ -307,9 +302,6 @@
 }
 
 @media (min-width: 48rem) {
-  .about-page {
-    background-image: url('/images/backgrounds/other.png');
-  }
 
   .about-page__content {
     grid-template-columns: minmax(16rem, 0.9fr) minmax(0, 1.1fr);
@@ -352,9 +344,6 @@
 }
 
 /* Reference-matched About page composition. */
-.about-page {
-  background-image: url('/images/backgrounds/other.png');
-}
 
 .about-page__layout {
   width: min(100%, 94rem);
@@ -562,9 +551,6 @@
 }
 
 @media (min-width: 48rem) {
-  .about-page {
-    background-image: url('/images/backgrounds/other.png');
-  }
 
   .about-page .about-page__content {
     display: block;

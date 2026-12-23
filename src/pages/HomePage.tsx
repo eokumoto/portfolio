@@ -17,20 +17,6 @@ export function HomePage() {
     return () => requestMusic(false)
   }, [])
 
-  // Browsers that tint their bars from the theme color get Home's blue sky here
-  // and go back to the purple of the other pages on the way out.
-  useEffect(() => {
-    const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-    if (!themeColor) return
-    const previous = themeColor.content
-    themeColor.content = getComputedStyle(document.documentElement)
-      .getPropertyValue('--home-sky')
-      .trim()
-    return () => {
-      themeColor.content = previous
-    }
-  }, [])
-
   return (
     <main className="home-page">
       <div className="home-page__layout">

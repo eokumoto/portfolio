@@ -1,10 +1,3 @@
-/* Phone browsers tint their bars from the root color, so Home swaps the purple
-   used by the other pages for its own blue sky. */
-html:has(.home-page) {
-  --home-sky: #65adf1;
-  background: var(--home-sky);
-}
-
 .home-page {
   /* How far the background pans to each side of center. */
   --home-pan: 11vw;
@@ -15,7 +8,7 @@ html:has(.home-page) {
   --home-control-shadow: var(--button-shadow);
   min-height: 100lvh;
   overflow: hidden;
-  background-color: var(--home-sky);
+  background-color: var(--color-site-sky);
   position: relative;
   color: var(--color-plum);
 }

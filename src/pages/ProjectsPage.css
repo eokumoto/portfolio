@@ -3,11 +3,6 @@
   min-height: 100svh;
   overflow-x: hidden;
   overflow-y: hidden;
-  background-color: #a775cc;
-  background-image: url('/images/backgrounds/other.png');
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
   color: var(--project-body-text);
 }
 
@@ -394,10 +389,17 @@
   min-height: 1.5rem;
   margin: var(--space-1) 0 0;
   color: var(--project-heading-text);
-  text-shadow: 1px 1px 0 var(--project-social-bg);
   font-size: var(--font-size-sm);
   font-weight: 700;
   text-align: center;
+}
+
+/* A solid label, because the grass behind it is too busy for bare text. */
+.projects-page__availability:not(:empty) {
+  width: fit-content;
+  margin-inline: auto;
+  padding-inline: var(--space-2);
+  background: var(--project-heading-bg);
 }
 
 .projects-page__actions .social-links {
@@ -458,9 +460,6 @@
 }
 
 @media (min-width: 48rem) {
-  .projects-page {
-    background-image: url('/images/backgrounds/other.png');
-  }
 }
 
 @media (max-width: 37.5rem) {
