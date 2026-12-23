@@ -1,4 +1,13 @@
+/* Phone browsers tint their bars from the root color, so Home swaps the purple
+   used by the other pages for its own blue sky. */
+html:has(.home-page) {
+  --home-sky: #4fa8e8;
+  background: var(--home-sky);
+}
+
 .home-page {
+  /* How far the background pans to each side of center. */
+  --home-pan: 11vw;
   --home-control-bg: var(--project-tag-bg);
   --home-control-border: var(--button-border);
   --home-control-hover-bg: var(--color-pink-light);
@@ -6,32 +15,34 @@
   --home-control-shadow: var(--button-shadow);
   min-height: 100lvh;
   overflow: hidden;
-  background-color: #a775cc;
+  background-color: var(--home-sky);
   position: relative;
   color: var(--color-plum);
 }
 
-/* Slow drift of the background art, like a title screen camera. */
+/* Slow side-to-side pan of the background art, like a title screen camera.
+   The layer is wider than the page by the pan distance on both sides, so its
+   edges never show. */
 .home-page::before {
   position: absolute;
   z-index: 0;
-  inset: 0;
-  background-image: url('/images/backgrounds/home.png');
+  inset: 0 calc(-1 * var(--home-pan));
+  background-image: url('/images/backgrounds/home-day.webp');
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
   content: '';
-  animation: home-page-drift 48s ease-in-out infinite alternate;
+  animation: home-page-pan 50s ease-in-out infinite alternate;
   will-change: transform;
 }
 
-@keyframes home-page-drift {
+@keyframes home-page-pan {
   from {
-    transform: scale(1.08) translate(-1.5%, 0.6%);
+    transform: translateX(var(--home-pan));
   }
 
   to {
-    transform: scale(1.08) translate(1.5%, -0.6%);
+    transform: translateX(calc(-1 * var(--home-pan)));
   }
 }
 
@@ -278,6 +289,11 @@
 }
 
 @media (max-width: 30rem) {
+  /* Phones crop the art to a narrow slice, so there is more of it to pan over. */
+  .home-page {
+    --home-pan: 28vw;
+  }
+
   .home-page__layout {
     padding-inline: var(--space-4);
   }
