@@ -30,11 +30,11 @@
   --project-card-border: #d78d95;
   --project-card-inner: #f2bdc1;
   --project-card-shadow: #bf7b80;
-  --project-card-bg: var(--page-panel-bg);
+  --project-card-bg: #fff3ee;
   --project-heading-bg: rgba(255, 240, 223, 0.94);
   --project-card-selected-border: #b8566d;
-  --project-card-hover-bg: rgba(255, 247, 243, 0.93);
-  --project-card-selected-bg: rgba(255, 247, 243, 0.97);
+  --project-card-hover-bg: #fffaf6;
+  --project-card-selected-bg: #ffe9e8;
   --project-tag-bg: #ffe8de;
   --project-tag-border: #dc9095;
   --project-tag-text: #994256;
