@@ -7,18 +7,27 @@
 #include <stdlib.h>
 #include <string.h>
 #define NX 320
-#define NY 100
+#define NY 112
 #define NZ 360
 #define WATER_Y 14
 #define T 16
-enum { AIR, GRASS, DIRT, STONE, SAND, PATH, LOG, LEAF, LEAF2, PLANK, WALL, ROOF, COBBLE, BEAM, LAMP, SNOW, PINE,
-       SHOJI, SHOJI_LOW, NOREN, RIDGE, LANTERN, VERMILION, BAMBOO,
-       WATER, F_WHITE, F_YELLOW, F_BLUE, TUFT, NB };
+enum { AIR, GRASS, DIRT, STONE, SAND, PATH, LOG, LEAF, LEAF2, PINE,
+       WATER, F_WHITE, F_YELLOW, F_BLUE, TUFT, NB, ANIMAL };
 static unsigned char w[NX][NY][NZ];
 static int hgt[NX][NZ];
 static float petals[NX][NZ]; /* how much blossom hangs over or near each column */
 static float tex[NB][3][T][T][4]; /* block, face kind (0 top, 1 side, 2 bottom) */
 typedef struct { float x, y, z; } V;
+
+/* ---------- animals: little models on a finer grid (8 cells to a block at scale 1) ---------- */
+#define MX 20
+#define MY 40
+#define MZ 36
+typedef struct { float x, z, yaw, scale; int kind; float y, co, si; } Animal; /* kind: 0-3 llama coats, 4 rabbit */
+static Animal herd[] = {{149, 42, 2.6f, 1.35f, 0}, {171, 43, -2.4f, 1.35f, 1}, {177, 41, 2.7f, .9f, 2}, {138, 50, 2.3f, 1.35f, 3},
+                        {187, 53, -2.5f, 1.35f, 2}, {151, 75, 1.2f, 1.4f, 3}, {155, 35, -2.6f, 1, 4}, {183, 40, 2.4f, 1, 4}};
+#define NHERD ((int)(sizeof herd / sizeof *herd))
+static int model[5][MX][MY][MZ];
 
 static unsigned hash(int x, int y, int z) {
   unsigned h = x * 374761393u + y * 668265263u + z * 2147483647u + 1274126177u;
@@ -58,17 +67,15 @@ static void textures(void) {
   int stone[] = {0x82878c, 0x8d9297, 0x979ca0, 0xa2a7ab}, sand[] = {0xe3d3a0, 0xeadbab, 0xf0e3b8};
   int path[] = {0xb59a69, 0xc0a674, 0xcab180, 0xd4bd8e}, leaf[] = {0xe88fb4, 0xf0a3c2, 0xf6b6cf, 0xfccbdd};
   int leaf2[] = {0xf3b3cb, 0xf8c5d8, 0xfcd6e4, 0xffe7ef}, pine[] = {0x3f8a4c, 0x4a9955, 0x57a760, 0x68b66d};
-  int snow[] = {0xeaf3f8, 0xf4f9fc, 0xffffff}, cob[] = {0x7d8186, 0x92969a, 0xa6aaad};
   speckle(GRASS, grass, 4, 2); speckle(DIRT, dirt, 4, 2); speckle(STONE, stone, 4, 4); speckle(SAND, sand, 3, 2);
   speckle(PATH, path, 4, 3); speckle(LEAF, leaf, 4, 2); speckle(LEAF2, leaf2, 4, 2); speckle(PINE, pine, 4, 2);
-  speckle(SNOW, snow, 3, 3); speckle(COBBLE, cob, 3, 4);
+
   for (int f = 0; f < 3; f++) for (int v = 0; v < T; v++) for (int u = 0; u < T; u++) {
     float r = rnd(u, v, 91 + f);
     if (f == 1) { /* grass and snow lips over dirt / stone */
       int lip = 3 + (rnd(u, 5, 77) * 3.2f);
       if (v >= lip) px(GRASS, f, u, v, pick(dirt, 4, r), 1, 1);
       else if (v == lip - 1) px(GRASS, f, u, v, grass[0], .86f, 1);
-      if (v >= lip) px(SNOW, f, u, v, pick(stone, 4, r), 1, 1);
       if (v >= 2) px(PATH, f, u, v, pick(dirt, 4, r), 1, 1);
     }
     if (f == 2) px(GRASS, f, u, v, pick(dirt, 4, r), 1, 1);
@@ -77,29 +84,6 @@ static void textures(void) {
     float ring = fmaxf(fabsf(u - 7.5f), fabsf(v - 7.5f));
     if (f == 1) px(LOG, f, u, v, (u * 5 + (int)(rnd(u, v / 5, 5) * 2)) % 4 == 0 ? 0x4a2f36 : 0x5f3f45, .94f + .14f * r, 1);
     else px(LOG, f, u, v, ring > 6.6f ? 0x5b4027 : ((int)ring % 2 ? 0xb58f5c : 0xc9a570), 1, 1);
-    px(BEAM, f, u, v, u % 5 == 0 ? 0x4e3520 : 0x68482b, .95f + .12f * r, 1);
-    /* boards: rows of 4 px */
-    int seam = v % 4 == 3 || (u == (v / 4 * 7 + 3) % 16);
-    px(PLANK, f, u, v, seam ? 0x96703f : 0xbd9257, .95f + .1f * rnd(u / 4, v, 8), 1);
-    /* fired-clay roof tiles: rounded columns with a lip every few texels */
-    px(ROOF, f, u, v, v % 8 == 7 ? 0x4b5379 : u % 4 == 0 ? 0x565f88 : u % 4 == 2 ? 0x8089b4 : 0x6b749f, .97f + .06f * rnd(u / 4, v / 8, 9), 1);
-    px(RIDGE, f, u, v, v < 3 || v > 12 ? 0x4b5379 : (u + 2) % 8 < 2 ? 0xe9d9e6 : 0x7a83ae, 1, 1);
-    /* paper screens: warm light behind a dark lattice */
-    int lat = u < 2 || u > 13 || u == 7 || u == 8;
-    px(SHOJI, f, u, v, lat || v < 2 || v == 8 ? 0x6b4638 : 0xfff3cf, 1, 1);
-    px(SHOJI_LOW, f, u, v, lat || v == 0 || v > 14 || v == 9 ? 0x6b4638 : v > 9 ? 0xb07a58 : 0xffecbb, 1, 1);
-    /* split curtain over the doorway, pink with a white blossom */
-    int cu = abs(u - 8), cv = abs(v - 5);
-    px(NOREN, f, u, v, v > 10 ? 0x4a2f36 : u == 4 || u == 12 ? 0xd9668f : (cu + cv <= 3 && cu != cv) || cu + cv == 0 ? 0xffffff : 0xee86a6, 1, 1);
-    /* round paper lantern: corners cut away */
-    float lx = fabsf(u - 7.5f), ly = fabsf(v - 7.5f);
-    int round = lx * lx + ly * ly * .8f < 50;
-    px(LANTERN, f, u, v, v < 2 || v > 13 ? 0x4a2f36 : v % 3 == 0 ? 0xe0506a : lx < 3 && ly < 3 ? 0xffe9a8 : 0xf4758c, 1, f != 1 || round || (v < 2 && lx < 4) ? 1 : 0);
-    px(VERMILION, f, u, v, u % 5 == 0 ? 0xcf4a45 : 0xe35d52, .97f + .06f * r, 1);
-    px(BAMBOO, f, u, v, v == 4 || v == 11 ? 0x8a6b3c : v % 6 == 0 ? 0x9db35a : 0xc3d27c, 1, f == 1 && (u % 4 != 3 || v == 4 || v == 11) && v > 1 + (u / 4 % 2) * 2 ? 1 : 0);
-    px(WALL, f, u, v, 0xf1e6cd, .95f + .06f * rnd(u / 2, v / 2, 10), 1);
-    int frame = u < 2 || v < 2 || u > 13 || v > 13;
-    px(LAMP, f, u, v, frame ? 0x68482b : 0xffe08a, 1, 1);
     px(WATER, f, u, v, rnd(u / 5, v, 12) < .16f ? 0x8fd0f2 : 0x4a9fe0, .97f + .06f * r, 1);
   }
   /* plants: 16x16 sprites with see-through backgrounds */
@@ -113,6 +97,61 @@ static void textures(void) {
     }
     int top = 5 + rnd(u, 3, 55) * 8;
     if (v >= top && u % 3 != 0) px(TUFT, 0, u, v, v < top + 2 ? 0x8bd45f : 0x5fae40, 1, 1);
+  }
+}
+
+/* Rounded box: fills cells whose centre is inside a superellipse of the given half sizes. */
+static void blob(int k, float cx, float cy, float cz, float rx, float ry, float rz, float p, int col, float fuzz) {
+  for (int x = 0; x < MX; x++) for (int y = 0; y < MY; y++) for (int z = 0; z < MZ; z++) {
+    float d = powf(fabsf(x + .5f - cx) / rx, p) + powf(fabsf(y + .5f - cy) / ry, p) + powf(fabsf(z + .5f - cz) / rz, p);
+    if (d > 1) continue;
+    float m = 1 - fuzz * rnd(x / 2 + k * 40, y / 2, z / 2);
+    int c = 0;
+    for (int i = 16; i >= 0; i -= 8) c = c << 8 | (int)(((col >> i) & 255) * m);
+    model[k][x][y][z] = c | 1 << 24;
+  }
+}
+static void animals(void) {
+  /* wool, face, blanket; the model faces +z */
+  int wool[4] = {0xfff6ea, 0xb9825e, 0xf0cfa6, 0xf6dfe2}, face[4] = {0xf0d9c2, 0x8f5e42, 0xfff0dc, 0xfffaf5}, rug[4] = {0xee86a6, 0xf7b3c9, 0xe0668f, 0x9fc7ea};
+  for (int k = 0; k < 4; k++) {
+    for (int q = 0; q < 4; q++) {
+      float lx = q & 1 ? 13 : 7, lz = q & 2 ? 17 : 8;
+      blob(k, lx, 5, lz, 1.6f, 5.2f, 1.6f, 6, face[k], .05f);
+      blob(k, lx, .8f, lz, 1.7f, 1.3f, 1.9f, 6, 0x5a4038, 0);
+    }
+    blob(k, 10, 13, 12.5f, 6, 5.4f, 9, 3.2f, wool[k], .09f);     /* body */
+    blob(k, 10, 15, 3.4f, 2.2f, 2.4f, 2, 2.5f, wool[k], .06f);   /* tail */
+    blob(k, 10, 14.6f, 12, 6.7f, 4.6f, 4, 5, rug[k], .03f);      /* blanket */
+    blob(k, 10, 14.6f, 9, 6.75f, 4.65f, .6f, 5, 0xfff6ea, 0);
+    blob(k, 10, 14.6f, 15, 6.75f, 4.65f, .6f, 5, 0xfff6ea, 0);
+    blob(k, 10, 20, 20.5f, 3.3f, 9, 3.2f, 3.5f, wool[k], .09f);  /* neck */
+    blob(k, 10, 28.5f, 21.5f, 3.6f, 3.6f, 3.8f, 4, wool[k], .05f); /* head */
+    blob(k, 10, 27.2f, 25.4f, 2.4f, 1.9f, 2.6f, 4, face[k], 0);  /* muzzle */
+    blob(k, 10, 28.4f, 27.5f, 1.1f, .6f, .8f, 6, 0x4b3431, 0);   /* nose */
+    blob(k, 10, 32, 21, 3, 1.8f, 2.8f, 2.4f, wool[k], .05f);     /* fringe */
+    for (int e = -1; e <= 1; e += 2) {
+      blob(k, 10 + e * 2.7f, 34, 19.6f, 1, 3, 1.1f, 3, wool[k], 0); /* ears */
+      blob(k, 10 + e * 2.7f, 34, 20.6f, .6f, 1.8f, .6f, 3, 0xf4a9bf, 0);
+      blob(k, 10 + e * 3.2f, 29.5f, 24.4f, .9f, 1.1f, .9f, 8, 0x2b1d22, 0); /* eyes */
+      blob(k, 10 + e * 3.2f, 30.5f, 24.5f, .9f, .4f, .4f, 8, 0xffffff, 0);
+      blob(k, 10 + e * 3.2f, 27.2f, 24.4f, .9f, .6f, 1.1f, 8, 0xf59bb4, 0);  /* cheeks */
+    }
+    for (int a = 0; a < 14; a++) { /* blossom garland */
+      float t = a * 6.2832f / 14, gx = 10 + 3.9f * cosf(t), gz = 20.6f + 3.8f * sinf(t);
+      blob(k, gx, 19.5f + sinf(t) * -1.2f, gz, 1.1f, 1.1f, 1.1f, 4, a % 3 == 0 ? 0xffffff : a % 3 == 1 ? 0xf47ea6 : 0xffc4da, 0);
+    }
+  }
+  int fur = 0xfffaf6;
+  blob(4, 10, 4, 9, 3.6f, 3.8f, 5, 2.4f, fur, .05f);
+  blob(4, 10, 4, 3.6f, 1.6f, 1.6f, 1.5f, 2.2f, 0xffffff, 0);
+  blob(4, 10, 8, 14, 3, 2.9f, 2.9f, 2.8f, fur, .03f);
+  blob(4, 10, 7.4f, 16.8f, .6f, .6f, .7f, 6, 0xf28bab, 0);
+  for (int e = -1; e <= 1; e += 2) {
+    blob(4, 10 + e * 1.7f, 13, 13, 1, 3.6f, 1, 3, fur, 0);
+    blob(4, 10 + e * 1.7f, 13, 13.8f, .6f, 2.5f, .6f, 3, 0xf7b3c9, 0);
+    blob(4, 10 + e * 2.4f, 8.6f, 15.8f, .8f, .9f, .9f, 8, 0x2b1d22, 0);
+    blob(4, 10 + e * 2, .9f, 13, 1.1f, 1.1f, 2, 4, 0xffffff, 0);
   }
 }
 
@@ -154,73 +193,13 @@ static void fallen_petals(void) {
     petals[x][z] = best;
   }
 }
-/* Sweeping tile roof over the box x0..x1, z0..z1: wide eaves, upturned corners, a ridge along the longer side.
- * Returns the first free height above it; skirt stops after two courses so another storey can sit on top. */
-static int tiled_roof(int x0, int x1, int z0, int z1, int y, int skirt) {
-  for (int lvl = 0;; lvl++) {
-    int out = 2 - lvl, a = x0 - out, b = x1 + out, c = z0 - out, d = z1 + out;
-    for (int x = a; x <= b; x++) for (int z = c; z <= d; z++) set(x, y + lvl, z, ROOF);
-    if (lvl == 0) /* flick the four corners up */
-      for (int q = 0; q < 4; q++) set(q & 1 ? b : a, y + 1, q & 2 ? d : c, RIDGE);
-    if (skirt && lvl == 1) return y + 2;
-    if (b - a < 2 || d - c < 2) {
-      int top = y + lvl + 1, along = b - a >= d - c, xm = (a + b) / 2, zm = (c + d) / 2;
-      if (along) for (int x = a; x <= b; x++) set(x, top, zm, RIDGE);
-      else for (int z = c; z <= d; z++) set(xm, top, z, RIDGE);
-      return top + 1;
-    }
-  }
-}
-/* One storey: dark timber posts, white plaster, paper screens. */
-static void storey(int x0, int x1, int z0, int z1, int y, int h, int door) {
-  for (int k = 0; k < h; k++) for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
-    int ex = x == x0 || x == x1, ez = z == z0 || z == z1;
-    if (!ex && !ez) { set(x, y + k, z, AIR); continue; }
-    int i = ez ? abs(x - (x0 + x1) / 2) : abs(z - (z0 + z1) / 2), b = WALL;
-    if ((ex && ez) || k == h - 1) b = BEAM;
-    else if ((i <= 1 || i == 3) && k < 2) b = k == 0 ? SHOJI_LOW : SHOJI;
-    if (door && z == z0 && i == 0 && k == 2) b = NOREN;
-    set(x, y + k, z, b);
-  }
-}
-/* Japanese-style house on a stone base, with a porch, hanging lanterns and a bamboo fence. */
-static void house(int x0, int z0, int wx, int wz, int two) {
-  int y0 = 0, x1 = x0 + wx - 1, z1 = z0 + wz - 1, mid = (x0 + x1) / 2;
-  for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) if (hgt[x][z] > y0) y0 = hgt[x][z];
-  for (int x = x0 - 3; x <= x1 + 3; x++) for (int z = z0 - 4; z <= z1 + 3; z++) {
-    for (int y = hgt[x][z] + 1; y < NY; y++) set(x, y, z, AIR);
-    if (x >= x0 - 1 && x <= x1 + 1 && z >= z0 - 2 && z <= z1 + 1) for (int y = hgt[x][z]; y <= y0; y++) set(x, y, z, y == y0 ? PLANK : COBBLE);
-  }
-  storey(x0, x1, z0, z1, y0 + 1, 4, 1);
-  for (int k = 1; k <= 4; k++) { set(x0 - 1, y0 + k, z0 - 2, BEAM); set(x1 + 1, y0 + k, z0 - 2, BEAM); }
-  set(x0 + 1, y0 + 4, z0 - 2, LANTERN); set(x1 - 1, y0 + 4, z0 - 2, LANTERN);
-  int y = tiled_roof(x0, x1, z0, z1, y0 + 5, two);
-  if (two) { storey(x0 + 2, x1 - 2, z0 + 2, z1 - 2, y, 3, 0); tiled_roof(x0 + 2, x1 - 2, z0 + 2, z1 - 2, y + 3, 0); }
-  for (int x = x0 - 2; x <= x1 + 2; x++) if (abs(x - mid) > 1) set(x, hgt[x][z0 - 5] + 1, z0 - 5, BAMBOO);
-  for (int z = z0 - 6; z < z0 - 2; z++) { set(mid, hgt[mid][z] + 1, z, AIR); set(mid, hgt[mid][z], z, PATH); }
-}
-/* Slim red pagoda: the same storey and roof, smaller toward the top. */
-static void pagoda(int x, int z) {
-  int y0 = 0;
-  for (int a = -5; a <= 5; a++) for (int c = -5; c <= 5; c++) if (hgt[x + a][z + c] > y0) y0 = hgt[x + a][z + c];
-  for (int a = -6; a <= 6; a++) for (int c = -6; c <= 6; c++) for (int y = hgt[x + a][z + c] + 1; y < NY; y++) set(x + a, y, z + c, abs(a) < 6 && abs(c) < 6 && y <= y0 ? COBBLE : AIR);
-  int y = y0 + 1;
-  for (int k = 0; k < 5; k++) {
-    int r = 4 - k / 2;
-    storey(x - r, x + r, z - r, z + r, y, 3, 0);
-    for (int h = 0; h < 3; h++) for (int q = 0; q < 4; q++) set(x + (q & 1 ? r : -r), y + h, z + (q & 2 ? r : -r), VERMILION);
-    for (int e = -r; e <= r; e++) { set(x + e, y + 2, z - r, VERMILION); set(x - r, y + 2, z + e, VERMILION); set(x + r, y + 2, z + e, VERMILION); }
-    y = tiled_roof(x - r, x + r, z - r, z + r, y + 3, k < 4);
-  }
-  for (int h = 0; h < 4; h++) set(x, y + h, z, h == 3 ? LAMP : VERMILION);
-}
 static void world(void) {
   for (int x = 0; x < NX; x++) for (int z = 0; z < NZ; z++) {
     float side = fabsf(x - road(z)), zz = z;
     float valley = step01(8, 95 + zz * .12f, side);
     float h = 17 + 2.2f * noise(x * .06f, z * .06f, 1);
     h += valley * (13 + 10 * noise(x * .028f, z * .028f, 2));
-    h += step01(170, 330, zz) * (20 + 50 * powf(noise(x * .02f, z * .02f, 3), 1.2f)) * (.25f + .75f * step01(4, 110, fabsf(x - CX - 6)));
+    h += step01(170, 330, zz) * (26 + 62 * powf(noise(x * .02f, z * .02f, 3), 1.2f)) * (.25f + .75f * step01(4, 110, fabsf(x - CX - 6)));
     h += 2.5f * noise(x * .11f, z * .11f, 4) * valley;
     /* lake in the middle distance */
     float lx = (x - 168) / 46.f, lz = (z - 112) / 25.f, l = lx * lx + lz * lz + .35f * (noise(x * .09f, z * .09f, 6) - .5f);
@@ -230,7 +209,6 @@ static void world(void) {
     for (int y = 0; y <= H; y++) {
       int b = y < H - 3 ? STONE : DIRT;
       if (y == H) b = H <= WATER_Y + 1 && l < 1.8f ? SAND : GRASS;
-      if (H > 58 && y > H - 5) b = y == H && H > 64 ? SNOW : STONE;
       w[x][y][z] = b;
     }
     for (int y = H + 1; y <= WATER_Y; y++) w[x][y][z] = WATER;
@@ -240,35 +218,27 @@ static void world(void) {
     float d = fabsf(x - road(z));
     if (d < 2.6f + .8f * rnd(x, 9, z) && w[x][hgt[x][z]][z] == GRASS) w[x][hgt[x][z]][z] = PATH;
   }
-  int hs[][5] = {{114, 60, 11, 9, 1}, {131, 84, 9, 7, 0}, {195, 68, 11, 9, 1}, {181, 156, 11, 8, 0}, {96, 98, 11, 8, 0}, {222, 102, 11, 8, 0}, {146, 156, 9, 7, 0}};
-  int nh = sizeof hs / sizeof *hs;
   for (int x = 4; x < NX - 4; x++) for (int z = 14; z < NZ - 4; z++) {
     int H = hgt[x][z], b = w[x][H][z];
     if (b != GRASS) continue;
     float side = fabsf(x - road(z));
-    int skip = abs(x - 212) < 9 && z > 118 && z < 151;
-    for (int i = 0; i < nh; i++) if (x > hs[i][0] - 5 && x < hs[i][0] + hs[i][2] + 4 && z > hs[i][1] - 16 && z < hs[i][1] + hs[i][3] + 4) skip = 1;
-    float dens = .004f + .022f * step01(.45f, .8f, noise(x * .05f, z * .05f, 20)) * step01(8, 40, side);
-    if (z > 170) dens = H > 56 ? .003f : .013f;
-    if (z < 40 && side < 24) dens = 0;
-    if (!skip && side > 6 && rnd(x, 40, z) < dens) { tree(x, z, z > 150 && rnd(x, 41, z) < .45f ? 2 : rnd(x, 42, z) < .4f); continue; }
+    int skip = 0;
+    for (int i = 0; i < NHERD; i++) skip |= fabsf(x - herd[i].x) < 6 && z > herd[i].z - 9 && z < herd[i].z + 5;
+    /* thick forest that opens into a meadow along the path and lake */
+    float dens = .040f * step01(13, 24, side) * (.55f + .45f * step01(.35f, .6f, noise(x * .07f, z * .07f, 20)));
+    if (z > 140) dens = .036f;
+    if (!skip && side > 6 && rnd(x, 40, z) < dens) { tree(x, z, z > 120 && rnd(x, 41, z) < .10f ? 2 : rnd(x, 42, z) < .4f); continue; }
     if (w[x][H + 1][z] != AIR || z > 150) continue;
     float f = rnd(x, 50, z), patch = noise(x * .15f, z * .15f, 51);
     if (f < .05f + .2f * (patch > .6f)) w[x][H + 1][z] = f < .02f || patch > .6f ? F_WHITE + (int)(noise(x * .08f, z * .08f, 52) * 2.99f) : TUFT;
     else if (f < .15f) w[x][H + 1][z] = TUFT;
   }
-  for (int i = 0; i < nh; i++) house(hs[i][0], hs[i][1], hs[i][2], hs[i][3], hs[i][4]);
-  pagoda(212, 142);
   /* framing trees up close */
   tree(133, 32, 0); tree(188, 38, 1); tree(196, 47, 0);
-  for (int z = 41; z < 90; z += 15) { /* stone lanterns beside the path */
-    int x = road(z) + (z % 2 ? 5 : -5), H = hgt[x][z];
-    set(x, H + 1, z, COBBLE); set(x, H + 2, z, LAMP); set(x, H + 3, z, RIDGE);
-  }
 }
 
 /* ---------- ray casting ---------- */
-typedef struct { float t, u, v; int b, f, x, y, z, nx, ny, nz; float c[3]; } Hit;
+typedef struct { float t, u, v; int b, f, x, y, z, nx, ny, nz; float c[3]; V n; } Hit;
 static int plant(V o, V d, int x, int y, int z, int b, float *best, float c[3]) {
   int ok = 0;
   for (int k = 0; k < 2; k++) {
@@ -283,7 +253,7 @@ static int plant(V o, V d, int x, int y, int z, int b, float *best, float c[3]) 
   }
   return ok;
 }
-static int trace(V o, V d, float tmax, Hit *h, int water) {
+static int trace_world(V o, V d, float tmax, Hit *h, int water) {
   float dd[3] = {d.x, d.y, d.z}, oo[3] = {o.x, o.y, o.z}, tm[3], td[3], t = 0;
   int p[3], s[3], ax = 1;
   /* jump to the world box */
@@ -329,6 +299,55 @@ static int trace(V o, V d, float tmax, Hit *h, int water) {
     t = tm[ax]; tm[ax] += td[ax]; p[ax] += s[ax];
   }
   return 0;
+}
+/* Same grid walk inside each animal's own rotated, scaled space. */
+static int trace_animals(V o, V d, float tmax, Hit *h) {
+  int found = 0;
+  for (int i = 0; i < NHERD; i++) {
+    Animal *a = &herd[i];
+    float k = 8 / a->scale, rad = 24 / k;
+    V m = {a->x + .5f - o.x, a->y + 18 / k - o.y, a->z + .5f - o.z};
+    float along = m.x * d.x + m.y * d.y + m.z * d.z;
+    if (m.x * m.x + m.y * m.y + m.z * m.z - along * along > rad * rad) continue;
+    float ox = o.x - a->x - .5f, oz = o.z - a->z - .5f;
+    float oo[3] = {(ox * a->co - oz * a->si) * k + MX / 2, (o.y - a->y) * k, (ox * a->si + oz * a->co) * k + 13};
+    float dd[3] = {(d.x * a->co - d.z * a->si) * k, d.y * k, (d.x * a->si + d.z * a->co) * k};
+    float size[3] = {MX, MY, MZ}, lo = 0, hi = tmax, tm[3], td[3], t;
+    int p[3], s[3], ax = 1;
+    for (int j = 0; j < 3; j++) {
+      if (fabsf(dd[j]) < 1e-6f) dd[j] = 1e-6f;
+      float u = -oo[j] / dd[j], v = (size[j] - oo[j]) / dd[j];
+      if (u > v) { float q = u; u = v; v = q; }
+      if (u > lo) { lo = u; ax = j; }
+      if (v < hi) hi = v;
+    }
+    if (lo >= hi) continue;
+    t = lo;
+    for (int j = 0; j < 3; j++) {
+      p[j] = clampf(floorf(oo[j] + dd[j] * (lo + 1e-5f)), 0, size[j] - 1);
+      s[j] = dd[j] > 0 ? 1 : -1; td[j] = fabsf(1 / dd[j]); tm[j] = (p[j] + (dd[j] > 0) - oo[j]) / dd[j];
+    }
+    while (t < hi && p[0] >= 0 && p[1] >= 0 && p[2] >= 0 && p[0] < MX && p[1] < MY && p[2] < MZ) {
+      int c = model[a->kind][p[0]][p[1]][p[2]];
+      if (c) {
+        float n[3] = {0, 0, 0};
+        n[ax] = -s[ax];
+        h->t = tmax = t; h->b = ANIMAL; h->f = 0;
+        h->n = (V){n[0] * a->co + n[2] * a->si, n[1], -n[0] * a->si + n[2] * a->co};
+        for (int j = 0; j < 3; j++) h->c[j] = ((c >> (16 - 8 * j)) & 255) / 255.f;
+        found = 1;
+        break;
+      }
+      ax = tm[0] < tm[1] ? (tm[0] < tm[2] ? 0 : 2) : (tm[1] < tm[2] ? 1 : 2);
+      t = tm[ax]; tm[ax] += td[ax]; p[ax] += s[ax];
+    }
+  }
+  return found;
+}
+static int trace(V o, V d, float tmax, Hit *h, int water) {
+  int a = trace_world(o, d, tmax, h, water);
+  if (a) h->n = (V){h->nx, h->ny, h->nz};
+  return trace_animals(o, d, a ? h->t : tmax, h) || a;
 }
 static int solid(int x, int y, int z) { int b = get(x, y, z); return b && b < WATER; }
 static float ao(Hit *h) { /* smooth corner darkening */
@@ -381,12 +400,13 @@ static void shade(V o, V d, float c[3], int depth) {
   float s[3];
   sky(d, s);
   if (!trace(o, d, 2000, &h, 1)) { clouds(o, d, s); memcpy(c, s, 12); return; }
-  V p = {o.x + d.x * h.t + h.nx * .002f, o.y + d.y * h.t + h.ny * .002f, o.z + d.z * h.t + h.nz * .002f};
-  float face = h.b >= F_WHITE ? .96f : h.ny > 0 ? 1 : h.ny < 0 ? .5f : h.nx ? .80f : .70f;
+  V p = {o.x + d.x * h.t + h.n.x * .002f, o.y + d.y * h.t + h.n.y * .002f, o.z + d.z * h.t + h.n.z * .002f};
+  float face = h.b == ANIMAL ? .86f + .14f * h.n.y - .06f * fabsf(h.n.z) : h.b >= F_WHITE ? .96f : h.ny > 0 ? 1 : h.ny < 0 ? .5f : h.nx ? .80f : .70f;
   Hit q;
-  int lit = h.nx * SUN.x + h.ny * SUN.y + h.nz * SUN.z > 0 && !trace(p, SUN, 160, &q, 0);
+  int lit = h.n.x * SUN.x + h.n.y * SUN.y + h.n.z * SUN.z > 0 && !trace(p, SUN, 160, &q, 0);
   float l = face * ao(&h), day = lit ? 1.06f : .70f;
   float r[3] = {h.c[0] * l * (lit ? day * 1.02f : day * .92f), h.c[1] * l * day, h.c[2] * l * (lit ? day * .96f : day * 1.1f)};
+  if (h.b == ANIMAL) for (int i = 0; i < 3; i++) r[i] = h.c[i] * (.42f + .58f * l * (lit ? 1.08f : .80f));
   if (h.b == LEAF || h.b == LEAF2) { /* light glows through blossom, so its shade stays pink */
     float g = .42f + .58f * l * (lit ? 1.08f : .80f);
     r[0] = h.c[0] * fminf(g * 1.05f, 1.06f); r[1] = h.c[1] * g; r[2] = h.c[2] * g * 1.01f;
@@ -428,24 +448,26 @@ static void shade(V o, V d, float c[3], int depth) {
       }
     }
   }
-  if (h.b == WALL || h.b == ROOF || h.b == COBBLE || (h.b >= SHOJI && h.b <= BAMBOO)) { /* keep the houses bright, even in shade */
-    float g = .50f + .50f * l * (lit ? 1.08f : .82f);
-    for (int i = 0; i < 3; i++) r[i] = fminf(h.c[i] * g * (i == 0 ? 1.03f : 1.f), 1);
-  }
-  if (h.b == LAMP) memcpy(r, h.c, 12);
   if (h.b == WATER && depth < 1) {
     V rd = {d.x, fabsf(d.y), d.z};
     float m[3], f = .25f + .55f * powf(1 - fabsf(d.y), 4);
     shade(p, rd, m, depth + 1);
     for (int i = 0; i < 3; i++) r[i] = r[i] * (1 - f) + m[i] * f;
   }
-  float hz[3] = {.74f, .89f, .97f}, fog = .62f * step01(90, 420, h.t);
+  float hz[3] = {.97f, .82f, .90f}, fog = .50f * step01(90, 400, h.t);
   for (int i = 0; i < 3; i++) c[i] = clampf(r[i] * (1 - fog) + hz[i] * fog, 0, 1);
 }
 
 int main(int argc, char **argv) {
   int W = atoi(argv[1]), H = atoi(argv[2]), S = atoi(argv[3]);
-  textures(); world(); fallen_petals();
+  textures(); world(); fallen_petals(); animals();
+  for (int i = 0; i < NHERD; i++) {
+    Animal *a = &herd[i];
+    int ax = a->x, az = a->z, top = 0;
+    for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) if (hgt[ax + x][az + z] > top) top = hgt[ax + x][az + z];
+    a->y = top + 1; a->co = cosf(a->yaw); a->si = sinf(a->yaw);
+    for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) if (get(ax + x, top + 1, az + z) >= F_WHITE) set(ax + x, top + 1, az + z, AIR);
+  }
   int cx = CX, cz = 8;
   V o = {cx + .5f, hgt[cx][cz] + 17.5f, cz + .5f};
   float pitch = -.035f, f = 1.0f; /* focal length relative to half the width */
