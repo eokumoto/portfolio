@@ -144,12 +144,14 @@ export function ProjectDetailPage() {
             </div>
           </div>
 
-          <PixelPanel className="project-detail-page__panel project-detail-page__panel--closing">
-            <div className="project-detail-page__learned">
-              <h2>What I Learned</h2>
-              <DetailList items={project.lessons} />
-            </div>
-          </PixelPanel>
+          {project.lessons && project.lessons.length > 0 && (
+            <PixelPanel className="project-detail-page__panel project-detail-page__panel--closing">
+              <div className="project-detail-page__learned">
+                <h2>What I Learned</h2>
+                <DetailList items={project.lessons} />
+              </div>
+            </PixelPanel>
+          )}
         </article>
       </div>
     </main>
