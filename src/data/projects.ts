@@ -294,6 +294,59 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: 'out-the-door',
+    title: 'Out the Door',
+    shortDescription:
+      'A small browser game about trying to leave for school on time.',
+    date: 'Dec 2026',
+    thumbnail: '/images/projects/out-the-door/thumbnail.png',
+    gallery: [
+      {
+        src: '/images/projects/out-the-door/home.jpg',
+        alt: 'The Out the Door title screen, with options for skin, hair and makeup',
+      },
+      {
+        src: '/images/projects/out-the-door/bathroom-occupied.jpg',
+        alt: 'The character shouting HURRY UP outside an occupied bathroom at 7:16, with a to-do list on the left',
+      },
+      {
+        src: '/images/projects/out-the-door/sock-pile.jpg',
+        alt: 'A big pile of mismatched socks to dig through for a matching pair',
+      },
+      {
+        src: '/images/projects/out-the-door/receipt.jpg',
+        alt: 'Two receipts after leaving 4 minutes late: where the minutes went, and points lost, for a score of 21 out of 100',
+      },
+      {
+        src: '/images/projects/out-the-door/night-before.jpg',
+        alt: 'The night before: choosing what to prepare, with a bedtime, an alarm time and an energy meter',
+      },
+    ],
+    technologies: ['JavaScript', 'CSS', 'Vercel'],
+    githubUrl: 'https://github.com/eokumoto/out-the-door',
+    demoUrl: 'https://out-the-door-beta.vercel.app/',
+    overview: [
+      'Out the Door is a game about being late in the morning. You snooze the alarm, dig for matching socks and wait for the bathroom, then get a receipt showing where every minute went.',
+      'Made in one night for Larpathon, a six-hour solo hackathon. I came up with the idea and directed the design, and Claude Code wrote the code.',
+    ],
+    role: [
+      'Came up with the idea, based on my own mornings',
+      'Chose the look, the tasks and how the story plays out',
+      'Playtested each version and decided what to change',
+    ],
+    features: [
+      'A two-story house to run around in while the clock ticks',
+      'Hands-on tasks like finding socks, picking an outfit and making breakfast',
+      'Classmates who notice whatever you skipped',
+      'Night-before prep that makes the next morning easier but costs sleep',
+      'Works with a keyboard and mouse or by touch',
+    ],
+    challenges: [
+      'Balancing the night-before prep, which made mornings too easy at first',
+      'Keeping the tasks fun, which meant cutting ideas like a stress bar and rapid clicking after playtesting',
+    ],
+  },
+  {
     slug: 'fitness-maxxing',
     title: 'FitnessMaxxing',
     shortDescription: 'A website for a mock gym.',
