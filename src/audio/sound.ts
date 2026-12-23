@@ -9,7 +9,8 @@ import { useSyncExternalStore } from 'react'
 const STORAGE_KEY = 'emi-portfolio-sound'
 const MUSIC_SRC = '/audio/home-theme.mp3'
 const MUSIC_VOLUME = 0.35
-const CLICK_VOLUME = 0.12
+const KNOCK_VOLUME = 0.5
+const TAP_VOLUME = 0.35
 
 const listeners = new Set<() => void>()
 let enabled = readStoredSetting()
@@ -19,6 +20,7 @@ let musicGain: GainNode | null = null
 let musicSource: AudioBufferSourceNode | null = null
 let musicBuffer: Promise<AudioBuffer> | null = null
 let musicWanted = false
+let clickNoise: AudioBuffer | null = null
 
 function readStoredSetting() {
   try {
@@ -125,7 +127,19 @@ export function useSoundEnabled() {
   )
 }
 
-/** A short, soft square-wave blip, synthesized on the spot. */
+function getClickNoise(ctx: AudioContext) {
+  if (!clickNoise) {
+    clickNoise = ctx.createBuffer(1, ctx.sampleRate * 0.05, ctx.sampleRate)
+    const samples = clickNoise.getChannelData(0)
+    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1
+  }
+  return clickNoise
+}
+
+/**
+ * A low, woody "tock", synthesized on the spot: a soft knock that drops in
+ * pitch, plus a tiny burst of filtered noise for the tap at the front.
+ */
 export function playClick() {
   if (!enabled) return
   const ctx = getContext()
@@ -133,17 +147,33 @@ export function playClick() {
   if (ctx.state === 'suspended') void ctx.resume()
 
   const now = ctx.currentTime
-  const osc = ctx.createOscillator()
-  const gain = ctx.createGain()
-  osc.type = 'square'
-  osc.frequency.setValueAtTime(880, now)
-  osc.frequency.exponentialRampToValueAtTime(1320, now + 0.04)
-  gain.gain.setValueAtTime(CLICK_VOLUME, now)
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09)
-  osc.connect(gain)
-  gain.connect(ctx.destination)
-  osc.start(now)
-  osc.stop(now + 0.1)
+
+  const knock = ctx.createOscillator()
+  const knockGain = ctx.createGain()
+  knock.type = 'triangle'
+  knock.frequency.setValueAtTime(340, now)
+  knock.frequency.exponentialRampToValueAtTime(170, now + 0.05)
+  knockGain.gain.setValueAtTime(0.0001, now)
+  knockGain.gain.exponentialRampToValueAtTime(KNOCK_VOLUME, now + 0.002)
+  knockGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08)
+  knock.connect(knockGain)
+  knockGain.connect(ctx.destination)
+  knock.start(now)
+  knock.stop(now + 0.09)
+
+  const tap = ctx.createBufferSource()
+  const tapFilter = ctx.createBiquadFilter()
+  const tapGain = ctx.createGain()
+  tap.buffer = getClickNoise(ctx)
+  tapFilter.type = 'bandpass'
+  tapFilter.frequency.value = 1400
+  tapGain.gain.setValueAtTime(TAP_VOLUME, now)
+  tapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.018)
+  tap.connect(tapFilter)
+  tapFilter.connect(tapGain)
+  tapGain.connect(ctx.destination)
+  tap.start(now)
+  tap.stop(now + 0.02)
 }
 
 let clickListenerInstalled = false
