@@ -8,6 +8,15 @@ html:has(.home-page) {
 .home-page {
   /* How far the background pans to each side of center. */
   --home-pan: 11vw;
+  /* The shared controls lean peach. Beside the blossoms they need a cooler
+     cherry pink, so Home retints the tokens its buttons and toggle use. */
+  --project-tag-bg: #ffe4ed;
+  --project-social-bg: #fff6f9;
+  --project-card-inner: #f8b4cb;
+  --project-social-text: #7f2a4c;
+  --button-border: #d95f8b;
+  --button-shadow: #9c3560;
+  --color-pink-light: #ffcfdf;
   --home-control-bg: var(--project-tag-bg);
   --home-control-border: var(--button-border);
   --home-control-hover-bg: var(--color-pink-light);

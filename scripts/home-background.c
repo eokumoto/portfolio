@@ -1,7 +1,7 @@
 /* Original block-world landscape renderer for the Home background.
  * Every texture is generated here from noise; no game assets are used.
  * Build: gcc -O3 -march=native -ffast-math -fopenmp scripts/home-background.c -o voxel -lm
- * Run:   ./voxel 2560 1333 3 out.ppm -.07 .95   (then convert to webp, quality 90) */
+ * Run:   ./voxel 2560 1333 3 out.ppm -.07 .95   (then convert to webp, quality 88) */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,8 +11,8 @@
 #define NZ 360
 #define WATER_Y 14
 #define T 16
-enum { AIR, GRASS, DIRT, STONE, SAND, PATH, LOG, LEAF, LEAF2, PLANK, WALL, ROOF, GLASS, COBBLE, BEAM, LAMP, SNOW, PINE,
-       WALL_PINK, WALL_BLUE, ROOF_LILAC, TRIM, WIN_TOP, WIN_LOW, DOOR_TOP, DOOR_LOW, HEART, BOX, PICKET, BRICK,
+enum { AIR, GRASS, DIRT, STONE, SAND, PATH, LOG, LEAF, LEAF2, PLANK, WALL, ROOF, COBBLE, BEAM, LAMP, SNOW, PINE,
+       SHOJI, SHOJI_LOW, NOREN, RIDGE, LANTERN, VERMILION, BAMBOO,
        WATER, F_WHITE, F_YELLOW, F_BLUE, TUFT, NB };
 static unsigned char w[NX][NY][NZ];
 static int hgt[NX][NZ];
@@ -81,40 +81,25 @@ static void textures(void) {
     /* boards: rows of 4 px */
     int seam = v % 4 == 3 || (u == (v / 4 * 7 + 3) % 16);
     px(PLANK, f, u, v, seam ? 0x96703f : 0xbd9257, .95f + .1f * rnd(u / 4, v, 8), 1);
-    /* scalloped shingles: rounded tiles with a dark lower lip */
-    for (int k = 0; k < 2; k++) {
-      int row = v / 8, tu = (u + row * 4) % 8, tv = v % 8, drop = (tu == 0 || tu == 7) ? 5 : (tu == 1 || tu == 6) ? 6 : 7;
-      int base = k ? 0xb9a3dc : 0xee86a6, dark = k ? 0x9179bd : 0xc95f84;
-      px(k ? ROOF_LILAC : ROOF, f, u, v, tv >= drop ? dark : base, tv < 2 ? 1.07f : .98f + .04f * rnd(u / 8, v / 8, 9), 1);
-    }
-    px(WALL_PINK, f, u, v, 0xffdfe4, .97f + .04f * rnd(u / 2, v / 2, 10), 1);
-    px(WALL_BLUE, f, u, v, 0xd5edf6, .97f + .04f * rnd(u / 2, v / 2, 10), 1);
-    px(TRIM, f, u, v, v > 13 ? 0xead9d2 : 0xfffaf3, 1, 1);
-    px(BRICK, f, u, v, (v % 4 == 3 || (u + (v / 4 % 2) * 4) % 8 == 0) ? 0xf3ddd2 : 0xd98f8a, .96f + .08f * rnd(u / 8, v / 4, 14), 1);
-    /* windows: white frame, warm light, pink curtains */
-    {
-      int side = u < 2 || u > 13;
-      px(WIN_TOP, f, u, v, side || v < 2 ? 0xfffaf3 : v < 5 + (u / 2 % 2) ? 0xf59bb8 : (u < 5 || u > 10) && v < 13 - 0 * u ? 0xf9b4ca : u == 7 || u == 8 ? 0xfffaf3 : 0xffeeb4, 1, 1);
-      px(WIN_LOW, f, u, v, side || v > 13 || v < 2 ? 0xfffaf3 : u == 7 || u == 8 ? 0xfffaf3 : 0xffe49a, 1, 1);
-      /* rounded door with a little window and a knob */
-      int rim = (u < 1 || u > 14), arch = v < 4 && fabsf(u - 7.5f) > 4.6f + v * .75f;
-      px(DOOR_TOP, f, u, v, arch ? 0xfffaf3 : rim ? 0x9c5a4a : (v > 5 && v < 12 && u > 4 && u < 11) ? (u == 7 || u == 8 ? 0xfffaf3 : 0xffeeb4) : u % 4 == 0 ? 0xb96f5c : 0xcf8670, 1, 1);
-      px(DOOR_LOW, f, u, v, rim ? 0x9c5a4a : (u > 10 && u < 13 && v > 1 && v < 4) ? 0xffd95e : u % 4 == 0 ? 0xb96f5c : 0xcf8670, 1, 1);
-      static const char *hrt[7] = {".##..##.", "########", "########", "########", ".######.", "..####..", "...##..."};
-      int hu = u / 2, hv = (v - 1) / 2, inh = hu >= 0 && hu < 8 && v >= 1 && hv < 7 && hrt[hv][hu] == '#';
-      px(HEART, f, u, v, inh ? 0xee6f95 : 0xfffaf3, 1, 1);
-      /* planter: blossoms spilling over a wooden box */
-      int fl = rnd(u / 2, v / 2, 15) * 5;
-      if (f == 1) px(BOX, f, u, v, v > 9 ? (v == 10 || u % 8 == 0 ? 0xa9745a : 0xc48d6c) : fl == 0 ? 0xffffff : fl == 1 ? 0xffd95e : fl == 2 ? 0xf47ea6 : 0x67b257, 1, v < 4 && rnd(u / 2, 1, 16) < .5f ? 0 : 1);
-      else px(BOX, f, u, v, fl == 0 ? 0xffffff : fl == 1 ? 0xffd95e : fl == 2 ? 0xf47ea6 : 0x67b257, 1, 1);
-      /* picket fence: see-through between the slats */
-      int slat = u % 5 < 3, tip = v > 2 + (u % 5 != 1) * 2, rail = v == 7 || v == 8 || v == 12;
-      px(PICKET, f, u, v, slat ? 0xfffaf3 : 0xeadfd8, 1, f == 1 && ((slat && tip) || rail) ? 1 : 0);
-    }
+    /* fired-clay roof tiles: rounded columns with a lip every few texels */
+    px(ROOF, f, u, v, v % 8 == 7 ? 0x4b5379 : u % 4 == 0 ? 0x565f88 : u % 4 == 2 ? 0x8089b4 : 0x6b749f, .97f + .06f * rnd(u / 4, v / 8, 9), 1);
+    px(RIDGE, f, u, v, v < 3 || v > 12 ? 0x4b5379 : (u + 2) % 8 < 2 ? 0xe9d9e6 : 0x7a83ae, 1, 1);
+    /* paper screens: warm light behind a dark lattice */
+    int lat = u < 2 || u > 13 || u == 7 || u == 8;
+    px(SHOJI, f, u, v, lat || v < 2 || v == 8 ? 0x6b4638 : 0xfff3cf, 1, 1);
+    px(SHOJI_LOW, f, u, v, lat || v == 0 || v > 14 || v == 9 ? 0x6b4638 : v > 9 ? 0xb07a58 : 0xffecbb, 1, 1);
+    /* split curtain over the doorway, pink with a white blossom */
+    int cu = abs(u - 8), cv = abs(v - 5);
+    px(NOREN, f, u, v, v > 10 ? 0x4a2f36 : u == 4 || u == 12 ? 0xd9668f : (cu + cv <= 3 && cu != cv) || cu + cv == 0 ? 0xffffff : 0xee86a6, 1, 1);
+    /* round paper lantern: corners cut away */
+    float lx = fabsf(u - 7.5f), ly = fabsf(v - 7.5f);
+    int round = lx * lx + ly * ly * .8f < 50;
+    px(LANTERN, f, u, v, v < 2 || v > 13 ? 0x4a2f36 : v % 3 == 0 ? 0xe0506a : lx < 3 && ly < 3 ? 0xffe9a8 : 0xf4758c, 1, f != 1 || round || (v < 2 && lx < 4) ? 1 : 0);
+    px(VERMILION, f, u, v, u % 5 == 0 ? 0xcf4a45 : 0xe35d52, .97f + .06f * r, 1);
+    px(BAMBOO, f, u, v, v == 4 || v == 11 ? 0x8a6b3c : v % 6 == 0 ? 0x9db35a : 0xc3d27c, 1, f == 1 && (u % 4 != 3 || v == 4 || v == 11) && v > 1 + (u / 4 % 2) * 2 ? 1 : 0);
     px(WALL, f, u, v, 0xf1e6cd, .95f + .06f * rnd(u / 2, v / 2, 10), 1);
-    int frame = u < 2 || v < 2 || u > 13 || v > 13 || u == 7 || u == 8 || v == 7;
-    px(GLASS, f, u, v, frame ? 0x68482b : (u + v) % 9 < 2 ? 0xe6f8ff : 0x9fd6ef, 1, 1);
-    px(LAMP, f, u, v, frame && (u < 2 || v < 2 || u > 13 || v > 13) ? 0x68482b : 0xffe08a, 1, 1);
+    int frame = u < 2 || v < 2 || u > 13 || v > 13;
+    px(LAMP, f, u, v, frame ? 0x68482b : 0xffe08a, 1, 1);
     px(WATER, f, u, v, rnd(u / 5, v, 12) < .16f ? 0x8fd0f2 : 0x4a9fe0, .97f + .06f * r, 1);
   }
   /* plants: 16x16 sprites with see-through backgrounds */
@@ -169,46 +154,65 @@ static void fallen_petals(void) {
     petals[x][z] = best;
   }
 }
-/* A little storybook cottage: pastel walls, scalloped roof, flower boxes, chimney, picket fence. */
-static void house(int x0, int z0, int wx, int wz, int wh, int look) {
-  int y0 = 0, wall = look == 0 ? WALL : look == 1 ? WALL_PINK : WALL_BLUE, roof = look == 1 ? ROOF_LILAC : ROOF;
-  int mid = x0 + wx / 2, right = x0 + wx / 2 > CX, sx = right ? x0 - 1 : x0 + wx;
-  for (int x = x0; x < x0 + wx; x++) for (int z = z0; z < z0 + wz; z++) if (hgt[x][z] > y0) y0 = hgt[x][z];
-  for (int x = x0 - 2; x <= x0 + wx + 1; x++) for (int z = z0 - 2; z <= z0 + wz; z++) {
-    for (int y = hgt[x][z] + 1; y < NY; y++) if (y > y0 || get(x, y, z) != GRASS) set(x, y, z, AIR);
-    if (x >= x0 && x < x0 + wx && z >= z0 && z < z0 + wz) for (int y = hgt[x][z]; y <= y0; y++) set(x, y, z, COBBLE);
+/* Sweeping tile roof over the box x0..x1, z0..z1: wide eaves, upturned corners, a ridge along the longer side.
+ * Returns the first free height above it; skirt stops after two courses so another storey can sit on top. */
+static int tiled_roof(int x0, int x1, int z0, int z1, int y, int skirt) {
+  for (int lvl = 0;; lvl++) {
+    int out = 2 - lvl, a = x0 - out, b = x1 + out, c = z0 - out, d = z1 + out;
+    for (int x = a; x <= b; x++) for (int z = c; z <= d; z++) set(x, y + lvl, z, ROOF);
+    if (lvl == 0) /* flick the four corners up */
+      for (int q = 0; q < 4; q++) set(q & 1 ? b : a, y + 1, q & 2 ? d : c, RIDGE);
+    if (skirt && lvl == 1) return y + 2;
+    if (b - a < 2 || d - c < 2) {
+      int top = y + lvl + 1, along = b - a >= d - c, xm = (a + b) / 2, zm = (c + d) / 2;
+      if (along) for (int x = a; x <= b; x++) set(x, top, zm, RIDGE);
+      else for (int z = c; z <= d; z++) set(xm, top, z, RIDGE);
+      return top + 1;
+    }
   }
-  for (int y = 1; y <= wh; y++) for (int x = x0; x < x0 + wx; x++) for (int z = z0; z < z0 + wz; z++) {
-    int ex = x == x0 || x == x0 + wx - 1, ez = z == z0 || z == z0 + wz - 1;
-    if (!ex && !ez) continue;
-    set(x, y0 + y, z, (ex && ez) || y == wh ? TRIM : wall);
+}
+/* One storey: dark timber posts, white plaster, paper screens. */
+static void storey(int x0, int x1, int z0, int z1, int y, int h, int door) {
+  for (int k = 0; k < h; k++) for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
+    int ex = x == x0 || x == x1, ez = z == z0 || z == z1;
+    if (!ex && !ez) { set(x, y + k, z, AIR); continue; }
+    int i = ez ? abs(x - (x0 + x1) / 2) : abs(z - (z0 + z1) / 2), b = WALL;
+    if ((ex && ez) || k == h - 1) b = BEAM;
+    else if ((i <= 1 || i == 3) && k < 2) b = k == 0 ? SHOJI_LOW : SHOJI;
+    if (door && z == z0 && i == 0 && k == 2) b = NOREN;
+    set(x, y + k, z, b);
   }
-  set(mid, y0 + 1, z0, DOOR_LOW); set(mid, y0 + 2, z0, DOOR_TOP);
-  for (int s = -1; s <= 1; s += 2) for (int k = 2; k < wx / 2; k += 2) {
-    set(mid + s * k, y0 + 2, z0, WIN_LOW); set(mid + s * k, y0 + 3, z0, WIN_TOP); set(mid + s * k, y0 + 1, z0 - 1, BOX);
+}
+/* Japanese-style house on a stone base, with a porch, hanging lanterns and a bamboo fence. */
+static void house(int x0, int z0, int wx, int wz, int two) {
+  int y0 = 0, x1 = x0 + wx - 1, z1 = z0 + wz - 1, mid = (x0 + x1) / 2;
+  for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) if (hgt[x][z] > y0) y0 = hgt[x][z];
+  for (int x = x0 - 3; x <= x1 + 3; x++) for (int z = z0 - 4; z <= z1 + 3; z++) {
+    for (int y = hgt[x][z] + 1; y < NY; y++) set(x, y, z, AIR);
+    if (x >= x0 - 1 && x <= x1 + 1 && z >= z0 - 2 && z <= z1 + 1) for (int y = hgt[x][z]; y <= y0; y++) set(x, y, z, y == y0 ? PLANK : COBBLE);
   }
-  for (int z = z0 + 2; z < z0 + wz - 1; z += 2) {
-    int x = right ? x0 : x0 + wx - 1;
-    set(x, y0 + 2, z, WIN_LOW); set(x, y0 + 3, z, WIN_TOP); set(sx, y0 + 1, z, BOX);
+  storey(x0, x1, z0, z1, y0 + 1, 4, 1);
+  for (int k = 1; k <= 4; k++) { set(x0 - 1, y0 + k, z0 - 2, BEAM); set(x1 + 1, y0 + k, z0 - 2, BEAM); }
+  set(x0 + 1, y0 + 4, z0 - 2, LANTERN); set(x1 - 1, y0 + 4, z0 - 2, LANTERN);
+  int y = tiled_roof(x0, x1, z0, z1, y0 + 5, two);
+  if (two) { storey(x0 + 2, x1 - 2, z0 + 2, z1 - 2, y, 3, 0); tiled_roof(x0 + 2, x1 - 2, z0 + 2, z1 - 2, y + 3, 0); }
+  for (int x = x0 - 2; x <= x1 + 2; x++) if (abs(x - mid) > 1) set(x, hgt[x][z0 - 5] + 1, z0 - 5, BAMBOO);
+  for (int z = z0 - 6; z < z0 - 2; z++) { set(mid, hgt[mid][z] + 1, z, AIR); set(mid, hgt[mid][z], z, PATH); }
+}
+/* Slim red pagoda: the same storey and roof, smaller toward the top. */
+static void pagoda(int x, int z) {
+  int y0 = 0;
+  for (int a = -5; a <= 5; a++) for (int c = -5; c <= 5; c++) if (hgt[x + a][z + c] > y0) y0 = hgt[x + a][z + c];
+  for (int a = -6; a <= 6; a++) for (int c = -6; c <= 6; c++) for (int y = hgt[x + a][z + c] + 1; y < NY; y++) set(x + a, y, z + c, abs(a) < 6 && abs(c) < 6 && y <= y0 ? COBBLE : AIR);
+  int y = y0 + 1;
+  for (int k = 0; k < 5; k++) {
+    int r = 4 - k / 2;
+    storey(x - r, x + r, z - r, z + r, y, 3, 0);
+    for (int h = 0; h < 3; h++) for (int q = 0; q < 4; q++) set(x + (q & 1 ? r : -r), y + h, z + (q & 2 ? r : -r), VERMILION);
+    for (int e = -r; e <= r; e++) { set(x + e, y + 2, z - r, VERMILION); set(x - r, y + 2, z + e, VERMILION); set(x + r, y + 2, z + e, VERMILION); }
+    y = tiled_roof(x - r, x + r, z - r, z + r, y + 3, k < 4);
   }
-  /* roof: white front edge, wall-coloured gable with a heart */
-  for (int i = 0; i <= wx / 2 + 1; i++) {
-    int a = x0 - 1 + i, c = x0 + wx - i, y = y0 + wh + i;
-    if (a > c) break;
-    for (int z = z0 - 1; z <= z0 + wz; z++) { set(a, y, z, roof); set(c, y, z, roof); if (i) { set(a, y - 1, z, z == z0 - 1 ? TRIM : roof); set(c, y - 1, z, z == z0 - 1 ? TRIM : roof); } }
-    for (int x = a + 1; x < c; x++) { if (get(x, y, z0) == AIR) set(x, y, z0, wall); set(x, y, z0 + wz - 1, wall); }
-  }
-  set(mid, y0 + wh + 1 + (wx > 7), z0, HEART);
-  /* chimney */
-  int cx = right ? x0 + 1 : x0 + wx - 2, cz = z0 + wz / 2, top = y0 + wh + (wx > 7 ? 6 : 5);
-  for (int y = y0 + wh + 1; y <= top; y++) set(cx, y, cz, y == top ? TRIM : BRICK);
-  /* fence and garden flowers in front, with a gap for the door */
-  for (int x = x0 - 2; x <= x0 + wx + 1; x++) {
-    int z = z0 - 4;
-    if (abs(x - mid) > 1) set(x, hgt[x][z] + 1, z, PICKET);
-    for (int g = z + 1; g < z0 - 1; g++) if (abs(x - mid) > 1 && rnd(x, 63, g) < .55f) set(x, hgt[x][g] + 1, g, F_WHITE + (int)(rnd(x, 64, g) * 2.99f));
-  }
-  for (int z = z0 - 4; z < z0; z++) for (int x = mid - 1; x <= mid + 1; x++) if (x == mid) { set(x, hgt[x][z] + 1, z, AIR); set(x, hgt[x][z], z, PATH); }
+  for (int h = 0; h < 4; h++) set(x, y + h, z, h == 3 ? LAMP : VERMILION);
 }
 static void world(void) {
   for (int x = 0; x < NX; x++) for (int z = 0; z < NZ; z++) {
@@ -236,13 +240,13 @@ static void world(void) {
     float d = fabsf(x - road(z));
     if (d < 2.6f + .8f * rnd(x, 9, z) && w[x][hgt[x][z]][z] == GRASS) w[x][hgt[x][z]][z] = PATH;
   }
-  int hs[][6] = {{114, 60, 11, 9, 5, 0}, {131, 84, 9, 7, 4, 1}, {195, 68, 11, 9, 5, 1}, {181, 156, 11, 8, 5, 0}, {98, 98, 9, 8, 4, 2}, {220, 102, 9, 8, 4, 2}, {148, 156, 9, 7, 4, 2}};
+  int hs[][5] = {{114, 60, 11, 9, 1}, {131, 84, 9, 7, 0}, {195, 68, 11, 9, 1}, {181, 156, 11, 8, 0}, {96, 98, 11, 8, 0}, {222, 102, 11, 8, 0}, {146, 156, 9, 7, 0}};
   int nh = sizeof hs / sizeof *hs;
   for (int x = 4; x < NX - 4; x++) for (int z = 14; z < NZ - 4; z++) {
     int H = hgt[x][z], b = w[x][H][z];
     if (b != GRASS) continue;
     float side = fabsf(x - road(z));
-    int skip = 0;
+    int skip = abs(x - 212) < 9 && z > 118 && z < 151;
     for (int i = 0; i < nh; i++) if (x > hs[i][0] - 5 && x < hs[i][0] + hs[i][2] + 4 && z > hs[i][1] - 16 && z < hs[i][1] + hs[i][3] + 4) skip = 1;
     float dens = .004f + .022f * step01(.45f, .8f, noise(x * .05f, z * .05f, 20)) * step01(8, 40, side);
     if (z > 170) dens = H > 56 ? .003f : .013f;
@@ -253,12 +257,13 @@ static void world(void) {
     if (f < .05f + .2f * (patch > .6f)) w[x][H + 1][z] = f < .02f || patch > .6f ? F_WHITE + (int)(noise(x * .08f, z * .08f, 52) * 2.99f) : TUFT;
     else if (f < .15f) w[x][H + 1][z] = TUFT;
   }
-  for (int i = 0; i < nh; i++) house(hs[i][0], hs[i][1], hs[i][2], hs[i][3], hs[i][4], hs[i][5]);
+  for (int i = 0; i < nh; i++) house(hs[i][0], hs[i][1], hs[i][2], hs[i][3], hs[i][4]);
+  pagoda(212, 142);
   /* framing trees up close */
   tree(133, 32, 0); tree(188, 38, 1); tree(196, 47, 0);
-  for (int z = 41; z < 90; z += 15) { /* lamp posts beside the path */
+  for (int z = 41; z < 90; z += 15) { /* stone lanterns beside the path */
     int x = road(z) + (z % 2 ? 5 : -5), H = hgt[x][z];
-    set(x, H + 1, z, BEAM); set(x, H + 2, z, BEAM); set(x, H + 3, z, LAMP);
+    set(x, H + 1, z, COBBLE); set(x, H + 2, z, LAMP); set(x, H + 3, z, RIDGE);
   }
 }
 
@@ -423,8 +428,8 @@ static void shade(V o, V d, float c[3], int depth) {
       }
     }
   }
-  if (h.b == WALL || h.b == ROOF || h.b == COBBLE || (h.b >= WALL_PINK && h.b <= BRICK)) { /* keep the cottages pastel, even in shade */
-    float g = .40f + .60f * l * (lit ? 1.08f : .82f);
+  if (h.b == WALL || h.b == ROOF || h.b == COBBLE || (h.b >= SHOJI && h.b <= BAMBOO)) { /* keep the houses bright, even in shade */
+    float g = .50f + .50f * l * (lit ? 1.08f : .82f);
     for (int i = 0; i < 3; i++) r[i] = fminf(h.c[i] * g * (i == 0 ? 1.03f : 1.f), 1);
   }
   if (h.b == LAMP) memcpy(r, h.c, 12);
