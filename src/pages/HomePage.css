@@ -8,19 +8,13 @@ html:has(.home-page) {
 .home-page {
   /* How far the background pans to each side of center. */
   --home-pan: 11vw;
-  /* The shared controls lean peach. Beside the blossoms they need a cooler
-     cherry pink, so Home retints the tokens its buttons and toggle use. */
-  --project-tag-bg: #fff3f7;
-  --project-social-bg: #ffffff;
-  --project-card-inner: #fbcfde;
-  --project-social-text: #7f2a4c;
-  --button-border: #d95f8b;
-  --button-shadow: #9c3560;
-  --color-pink-light: #ffe0ea;
+  /* Same cream and dusty rose as the icon buttons on Select Project, which
+     also matches the cream lettering of the logo. */
+  --project-tag-bg: var(--project-social-bg);
   --home-control-bg: var(--project-tag-bg);
   --home-control-border: var(--button-border);
   --home-control-hover-bg: var(--color-pink-light);
-  --home-control-highlight: var(--project-social-bg);
+  --home-control-highlight: var(--color-white);
   --home-control-shadow: var(--button-shadow);
   min-height: 100lvh;
   overflow: hidden;
