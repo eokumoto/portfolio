@@ -345,6 +345,11 @@ export const projects: Project[] = [
       'Balancing the night-before prep, which made mornings too easy at first',
       'Keeping the tasks fun, which meant cutting ideas like a stress bar and rapid clicking after playtesting',
     ],
+    lessons: [
+      'Making a browser game for the first time, after only building apps and websites',
+      'How a game differs from a web app: the clock keeps running while you play, instead of everything waiting for your next click',
+      'A task can work and still not be fun, which I could only find out by playtesting',
+    ],
   },
   {
     slug: 'fitness-maxxing',
