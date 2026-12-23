@@ -340,11 +340,9 @@ static float ao(Hit *h) { /* smooth corner darkening */
   return s;
 }
 static const V SUN = {-.46f, .74f, -.49f};
-#define CLOUD_Y 124
+static float cloud_y = 124;
 #define CELL 13
-static float clear_sky = 0, eye_x, eye_z; /* no clouds within this distance, to keep the top of the picture open */
 static int cloudy(int i, int k) {
-  if (hypotf((i + .5f) * CELL - eye_x, (k + .5f) * CELL - eye_z) < clear_sky) return 0;
   float n = noise(i * .3f + 40, k * .42f, 70) * .7f + noise(i * .8f, k * .8f, 71) * .3f;
   return n > .605f;
 }
@@ -355,7 +353,7 @@ static void sky(V d, float c[3]) {
 }
 static void clouds(V o, V d, float c[3]) { /* flat slabs of big square cells */
   if (d.y < .012f) return;
-  float t0 = (CLOUD_Y - o.y) / d.y, t1 = (CLOUD_Y + 5 - o.y) / d.y;
+  float t0 = (cloud_y - o.y) / d.y, t1 = (cloud_y + 5 - o.y) / d.y;
   float x = o.x + d.x * t0, z = o.z + d.z * t0;
   float fade = clampf(1 - (t0 - 500) / 900, 0, 1);
   if (fade <= 0) return;
@@ -451,7 +449,7 @@ int main(int argc, char **argv) {
   if (argc > 5) pitch = atof(argv[5]);
   if (argc > 6) f = atof(argv[6]);
   if (argc > 7) o.y = hgt[cx][cz] + atof(argv[7]); /* eye height above the ground */
-  if (argc > 8) { o.z = atof(argv[8]) + .5f; for (int i = 0; i < NHERD; i++) herd[i].y = -900; clear_sky = 175; eye_x = o.x; eye_z = o.z; } /* step forward, no llamas */
+  if (argc > 8) { o.z = atof(argv[8]) + .5f; for (int i = 0; i < NHERD; i++) herd[i].y = -900; cloud_y = 215; } /* step forward, no llamas, higher clouds so they fill the top of the sky */
   unsigned char *im = malloc(W * H * 3);
 #pragma omp parallel for schedule(dynamic, 8)
   for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
