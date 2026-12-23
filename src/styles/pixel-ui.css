@@ -35,8 +35,7 @@
     5px 5px 0 var(--button-shadow);
 }
 
-.pixel-button:hover,
-.pixel-button.is-hover-preview {
+.pixel-button:hover {
   background: var(--color-white);
   box-shadow:
     inset 0 0 0 2px var(--color-pink-dark),
@@ -45,8 +44,7 @@
   transform: translate(-2px, -2px);
 }
 
-.pixel-button:active,
-.pixel-button.is-active-preview {
+.pixel-button:active {
   box-shadow:
     inset 0 0 0 2px var(--color-pink-dark),
     inset 0 2px 0 var(--color-cream),
@@ -54,8 +52,7 @@
   transform: translate(2px, 2px);
 }
 
-.pixel-button:focus-visible,
-.pixel-button.is-focus-preview {
+.pixel-button:focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 4px;
 }

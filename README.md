@@ -1,75 +1,56 @@
-# React + TypeScript + Vite
+# Emi Okumoto's Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+My personal portfolio site, styled like a cozy pixel-art game. It has my projects, a bit about me, and my resume.
 
-Currently, two official plugins are available:
+**Live site: [emi-okumoto.vercel.app](https://emi-okumoto.vercel.app/)**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Built with
 
-## React Compiler
+- React and TypeScript
+- Vite
+- React Router
+- Plain CSS, with shared colors, fonts and spacing in `src/styles/tokens.css`
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Pages
 
-## Expanding the ESLint configuration
+| Path | Page |
+| --- | --- |
+| `/` | Home, laid out like a title screen |
+| `/projects` | Select Project |
+| `/projects/:slug` | A page for each project |
+| `/about` | About |
+| `/resume` | Resume |
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Sound is off by default. The button in the bottom-left corner of Home turns on the music and click sounds.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Run it locally
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+You need Node.js 22.13 or newer.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+git clone https://github.com/eokumoto/portfolio.git
+cd portfolio
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Other commands:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm run build      # type-check and build into dist/
+npm run preview    # serve the built site
+npm run lint       # run ESLint
 ```
+
+## Where things are
+
+```text
+src/data/         Text for the site: projects, about, resume, links
+src/pages/        One component per page
+src/components/   Shared pieces like buttons, panels and the image carousel
+src/styles/       Design tokens and shared styles
+public/images/    Backgrounds, thumbnails and screenshots
+scripts/          The Python script that generates the Home music
+```
+
+To add a project, add an entry to `src/data/projects.ts` and put its images in `public/images/projects/`.
