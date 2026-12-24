@@ -172,6 +172,7 @@ export const projects: Project[] = [
       'Set up the Supabase project: database, auth and the data behind courses, sessions, chat and notifications',
       'Built the frontend and the backend for the whole app',
       'A teammate designed the UI, and I turned the designs into working pages',
+      'A teammate handled the deployment on Vercel',
     ],
     features: [
       'Sign up and choose your classes from a list of every Cal Poly course, loaded from a CSV',
@@ -182,7 +183,7 @@ export const projects: Project[] = [
       'Notifications when a session you joined changes',
     ],
     challenges: [
-      'Connecting the Supabase backend to Vercel for the first time, including learning how to handle the API keys and environment variables',
+      'Getting the Supabase backend working with our Vercel deployment for the first time, including learning how to handle the API keys and environment variables',
     ],
     lessons: [
       'Working in sprints for the first time, following Agile methods, and giving stand-up update presentations in front of the class',
