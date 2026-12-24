@@ -141,10 +141,10 @@ export const projects: Project[] = [
   },
   {
     slug: 'study-sync',
+    teamSize: 4,
     title: 'Study Sync',
     shortDescription:
       'Find classmates in your Cal Poly courses and join or host study sessions.',
-    status: 'in-progress',
     date: 'Sep – Dec 2026',
     thumbnail: '/images/projects/study-sync/thumbnail.png',
     gallery: [
@@ -166,12 +166,12 @@ export const projects: Project[] = [
     demoUrl: 'https://3100project.vercel.app/',
     overview: [
       'StudySync helps Cal Poly students find classmates to study with. Sign up, pick the classes you are enrolled in, and see study sessions for those courses in one feed.',
-      'Built with a teammate for CSC 3100 (Software Engineering). Still in progress.',
+      'I built it with three teammates for CSC 3100 (Software Engineering).',
     ],
     role: [
       'Set up the Supabase project: database, auth and the data behind courses, sessions, chat and notifications',
       'Built the frontend and the backend for the whole app',
-      'My teammate designed the UI, and I turned the designs into working pages',
+      'A teammate designed the UI, and I turned the designs into working pages',
     ],
     features: [
       'Sign up and choose your classes from a list of every Cal Poly course, loaded from a CSV',
