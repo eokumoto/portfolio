@@ -122,49 +122,6 @@ li {
   list-style: none;
 }
 
-.style-guide-page {
-  background: var(--color-sky-light);
-}
-
-.style-guide-content {
-  display: grid;
-  gap: var(--space-7);
-}
-
-.style-guide-section {
-  display: grid;
-  gap: var(--space-4);
-}
-
-.style-guide-section > h2 {
-  margin-bottom: 0;
-  color: var(--color-rose);
-  font-size: var(--font-size-lg);
-}
-
-.style-guide-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: var(--space-5);
-  align-items: start;
-}
-
-.style-guide-swatch {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-2);
-}
-
-.style-guide-label {
-  margin: 0;
-  color: var(--color-plum-light);
-  font-family: var(--font-display);
-  font-size: var(--font-size-xs);
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
 .screen-reader-only {
   position: absolute;
   width: 1px;

@@ -5,7 +5,6 @@ import { HomePage } from './pages/HomePage'
 import { ProjectDetailPage } from './pages/ProjectDetailPage'
 import { ProjectsPage } from './pages/ProjectsPage'
 import { ResumePage } from './pages/ResumePage'
-import { StyleGuidePage } from './pages/StyleGuidePage'
 
 function App() {
   return (
@@ -15,7 +14,6 @@ function App() {
         <Route path="projects" element={<ProjectsPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="resume" element={<ResumePage />} />
-        <Route path="style-guide" element={<StyleGuidePage />} />
       </Route>
 
       <Route path="projects/:slug" element={<ProjectDetailPage />} />

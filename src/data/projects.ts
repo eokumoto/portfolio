@@ -345,36 +345,10 @@ export const projects: Project[] = [
       'Balancing the night-before prep, which made mornings too easy at first',
       'Keeping the tasks fun, which meant cutting ideas like a stress bar and rapid clicking after playtesting',
     ],
-  },
-  {
-    slug: 'fitness-maxxing',
-    title: 'FitnessMaxxing',
-    shortDescription: 'A website for a mock gym.',
-    date: 'Sep – Oct 2026',
-    technologies: ['Next.js', 'TypeScript', 'MongoDB', 'Supabase', 'Vercel'],
-    githubUrl: 'https://github.com/jaydonkc/h4i-calpoly-team7',
-    overview: [
-      'FitnessMaxxing is a gym website with a playful identity. Members can sign up, book classes and pick a membership. Checkout is simulated and never charges money.',
-      'Built with Team 7 for the Hack4Impact Cal Poly bootcamp.',
-    ],
-    role: [
-      'Built the first version of the site: the page shell for Home, Classes, Purchase, Profile and Contact, plus the navbar and footer',
-      'Did a UI pass across the pages later in the project',
-    ],
-    features: [
-      'Account signup and login, with protected account pages',
-      'Class schedules with filters, locations and booking with capacity checks',
-      'Simulated membership checkout',
-      'Coach bios, gym locations, hours and FAQs',
-      'Contact messages saved to the database',
-    ],
-    challenges: [
-      'Making sure classes could not be overbooked when several people reserve at once',
-      'Coordinating feature branches and releases as a team',
-    ],
     lessons: [
-      'Working with MongoDB alongside Supabase auth',
-      'Team workflows like pull requests, a dev branch and release checklists',
+      'Making a browser game for the first time, after only building apps and websites',
+      'How a game differs from a web app: the clock keeps running while you play, instead of everything waiting for your next click',
+      'A task can work and still not be fun, which I could only find out by playtesting',
     ],
   },
 ]
