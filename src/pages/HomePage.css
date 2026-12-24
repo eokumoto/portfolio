@@ -1,4 +1,6 @@
 .home-page {
+  /* How far the background pans to each side of center. */
+  --home-pan: 11vw;
   --home-control-bg: var(--project-tag-bg);
   --home-control-border: var(--button-border);
   --home-control-hover-bg: var(--color-pink-light);
@@ -6,32 +8,34 @@
   --home-control-shadow: var(--button-shadow);
   min-height: 100lvh;
   overflow: hidden;
-  background-color: #a775cc;
+  background-color: var(--color-site-sky);
   position: relative;
   color: var(--color-plum);
 }
 
-/* Slow drift of the background art, like a title screen camera. */
+/* Slow side-to-side pan of the background art, like a title screen camera.
+   The layer is wider than the page by the pan distance on both sides, so its
+   edges never show. */
 .home-page::before {
   position: absolute;
   z-index: 0;
-  inset: 0;
-  background-image: url('/images/backgrounds/home.png');
+  inset: 0 calc(-1 * var(--home-pan));
+  background-image: url('/images/backgrounds/home-blossom.webp');
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
   content: '';
-  animation: home-page-drift 48s ease-in-out infinite alternate;
+  animation: home-page-pan 50s ease-in-out infinite alternate;
   will-change: transform;
 }
 
-@keyframes home-page-drift {
+@keyframes home-page-pan {
   from {
-    transform: scale(1.08) translate(-1.5%, 0.6%);
+    transform: translateX(var(--home-pan));
   }
 
   to {
-    transform: scale(1.08) translate(1.5%, -0.6%);
+    transform: translateX(calc(-1 * var(--home-pan)));
   }
 }
 
@@ -163,21 +167,25 @@
 
 .home-page__navigation {
   display: grid;
-  width: min(100%, 26rem);
+  /* Long, low buttons, about 11 times as wide as they are tall. */
+  --home-button-height: 3rem;
+  --home-button-gap: 0.625rem;
+  width: min(100%, 34rem);
   margin-top: clamp(var(--space-4), 3svh, var(--space-6));
-  gap: var(--space-2);
+  gap: calc(2 * var(--home-button-gap));
 }
 
 .home-page__menu-buttons {
   display: grid;
-  gap: var(--space-4);
-  transform: translateY(-1.75rem);
+  gap: var(--home-button-gap);
 }
 
 .home-page__primary-button {
   position: relative;
   width: 100%;
-  min-height: 3.25rem;
+  height: var(--home-button-height);
+  min-height: var(--home-button-height);
+  padding-block: 0;
   padding-inline: 3rem;
 }
 
@@ -246,7 +254,7 @@
   display: grid;
   width: 100%;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2);
+  gap: var(--home-button-gap);
 }
 
 .home-page__navigation .social-links > li {
@@ -256,8 +264,8 @@
 .home-page__navigation .social-links--compact .pixel-button {
   width: 100%;
   min-width: 0;
-  height: 3rem;
-  min-height: 3rem;
+  height: var(--home-button-height);
+  min-height: var(--home-button-height);
   padding: 0;
   font-family: var(--font-project-ui);
   font-weight: 400;
@@ -273,11 +281,16 @@
 
 @media (min-width: 48rem) {
   .home-page__navigation {
-    width: min(36vw, 26rem);
+    width: min(46vw, 34rem);
   }
 }
 
 @media (max-width: 30rem) {
+  /* Phones crop the art to a narrow slice, so there is more of it to pan over. */
+  .home-page {
+    --home-pan: 28vw;
+  }
+
   .home-page__layout {
     padding-inline: var(--space-4);
   }
@@ -285,14 +298,6 @@
   .home-page__title {
     width: 80%;
     max-width: 80%;
-  }
-
-  .home-page__navigation {
-    gap: var(--space-2);
-  }
-
-  .home-page__menu-buttons {
-    gap: var(--space-3);
   }
 
   /* Sit lower on phones so the name clears the top of the background art. */
@@ -330,10 +335,6 @@
 
   .home-page__main {
     padding: var(--space-7) 0 var(--space-3);
-  }
-
-  .home-page__menu-buttons {
-    gap: var(--space-3);
   }
 
   .home-page__navigation {

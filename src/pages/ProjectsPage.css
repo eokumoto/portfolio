@@ -3,11 +3,6 @@
   min-height: 100svh;
   overflow-x: hidden;
   overflow-y: hidden;
-  background-color: #a775cc;
-  background-image: url('/images/backgrounds/other.png');
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
   color: var(--project-body-text);
 }
 
@@ -179,7 +174,7 @@
     inset 0 0 0 1px var(--project-button-highlight),
     3px 3px 0 var(--project-card-shadow);
   color: var(--project-body-text);
-  backdrop-filter: none;
+  backdrop-filter: var(--page-panel-blur);
 }
 
 .projects-page .project-list-item:hover {
@@ -393,11 +388,17 @@
 .projects-page__availability {
   min-height: 1.5rem;
   margin: var(--space-1) 0 0;
-  color: var(--project-heading-text);
-  text-shadow: 1px 1px 0 var(--project-social-bg);
+  color: var(--color-white);
   font-size: var(--font-size-sm);
   font-weight: 700;
   text-align: center;
+  /* Outlined like the fine print on Home, to read over the busy grass. */
+  text-shadow:
+    1px 1px 0 var(--color-plum),
+    -1px -1px 0 var(--color-plum),
+    1px -1px 0 var(--color-plum),
+    -1px 1px 0 var(--color-plum),
+    0 0 4px var(--color-plum);
 }
 
 .projects-page__actions .social-links {
@@ -458,9 +459,6 @@
 }
 
 @media (min-width: 48rem) {
-  .projects-page {
-    background-image: url('/images/backgrounds/other.png');
-  }
 }
 
 @media (max-width: 37.5rem) {
